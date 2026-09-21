@@ -16,11 +16,7 @@ export type MainTabParamList = {
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-interface TabNavigatorProps {
-  onOpenDesignPreview?: () => void;
-}
-
-export function TabNavigator({ onOpenDesignPreview }: TabNavigatorProps) {
+export function TabNavigator() {
   const { surface, border, textMuted } = useThemeColors();
   const insets = useSafeAreaInsets();
 
@@ -59,18 +55,21 @@ export function TabNavigator({ onOpenDesignPreview }: TabNavigatorProps) {
         component={StatisticsScreen}
         options={{
           tabBarLabel: strings.tabs.statistics,
-          tabBarIcon: ({ color, size }) => <BarChart2 size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <BarChart2 size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
         name="Settings"
+        component={SettingsScreen}
         options={{
           tabBarLabel: strings.tabs.settings,
-          tabBarIcon: ({ color, size }) => <Settings size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <Settings size={size} color={color} />
+          ),
         }}
-      >
-        {() => <SettingsScreen onOpenDesignPreview={onOpenDesignPreview} />}
-      </Tab.Screen>
+      />
     </Tab.Navigator>
   );
 }

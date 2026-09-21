@@ -35,3 +35,7 @@
    - Screen components placed under feature directories: `src/features/{hydration,onboarding,settings,statistics}/`.
 6. **Jest Configuration**:
    - Configured with `jest-expo` preset and `jest.globalSetup.js` setting `TZ = 'Asia/Jakarta'` for cross-platform date consistency.
+7. **Reanimated Strict Mode Warning Handling**:
+   - **Context**: Reanimated 4.5.1 strict mode logs `"Reading from value during component render"` when `react-native-css-interop` (NativeWind v4.2.7) evaluates CSS transitions via `useReducer` during render.
+   - **Code Audit**: Verified our application code (`GlassFill`, `ProgressBar`, `Snackbar`). Confirmed no `.value` is read during render in custom components. Removed `transition-all` from `OnboardingScreen.tsx`.
+   - **Logger Configuration**: Added `configureReanimatedLogger({ level: ReanimatedLogLevel.warn, strict: false })` at top level of `App.tsx` to handle NativeWind v4 interop warning cleanly.

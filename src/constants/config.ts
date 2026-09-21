@@ -35,8 +35,8 @@ export const ACTIVITY_BONUS: Record<string, number> = {
 
 /** Reminder defaults */
 export const REMINDER_DEFAULTS = {
-  startHour: 7,
-  endHour: 21,
+  startHour: 8,
+  endHour: 20,
   intervalHours: 2,
 } as const;
 
@@ -52,3 +52,9 @@ export const BADGE_IDS = [
   "monthMaster",
   "overachiever",
 ] as const;
+
+/** Zustand store version for migration */
+export const STORE_VERSION = 1;
+
+/** Optional name field max length */
+export const NAME_MAX_LENGTH = 30;

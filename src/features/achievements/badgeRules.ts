@@ -1,17 +1,4 @@
-import type { BadgeId } from "@/types";
-
-interface BadgeEvalState {
-  /** Total logs ever recorded */
-  totalLogs: number;
-  /** Number of days where target was met */
-  daysTargetMet: number;
-  /** Current streak length */
-  currentStreak: number;
-  /** Longest streak length */
-  longestStreak: number;
-  /** Highest single-day percentage (total / target × 100) */
-  bestDayPercent: number;
-}
+import type { BadgeId, BadgeEvalState } from "@/types";
 
 /**
  * Evaluate which badges have been earned based on app state.

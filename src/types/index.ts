@@ -10,7 +10,8 @@ export type ActivityLevel =
   | "veryActive";
 
 export interface UserProfile {
-  name: string;
+  /** Optional display name, max 30 characters */
+  name?: string;
   weight: number; // kg
   gender: Gender;
   activity: ActivityLevel;
@@ -85,4 +86,19 @@ export interface StatsSnapshot {
   daysAchievedThisMonth: number;
   bestDayMl: number;
   bestDayKey: string | null;
+}
+
+// ─── Badge Evaluation ───────────────────────────────────────────
+
+export interface BadgeEvalState {
+  /** Total logs ever recorded */
+  totalLogs: number;
+  /** Number of days where target was met */
+  daysTargetMet: number;
+  /** Current streak length */
+  currentStreak: number;
+  /** Longest streak length */
+  longestStreak: number;
+  /** Highest single-day percentage (total / target × 100) */
+  bestDayPercent: number;
 }

@@ -1,4 +1,8 @@
 import dayjs from "dayjs";
+import "dayjs/locale/id";
+
+// Set locale to Indonesian globally
+dayjs.locale("id");
 
 /**
  * Get a YYYY-MM-DD key for the given timestamp (local time).
@@ -47,4 +51,32 @@ export function getDaysInCurrentMonth(): number {
  */
 export function parseDateKey(key: string) {
   return dayjs(key, "YYYY-MM-DD");
+}
+
+/**
+ * Format today as a full Indonesian date string.
+ * Example: "Senin, 21 September 2026"
+ */
+export function formatTodayFull(): string {
+  return dayjs().format("dddd, D MMMM YYYY");
+}
+
+/**
+ * Format a dateKey as a short day label.
+ * For 7-day view: "Sen" (first 3 chars of day name)
+ * For 30-day view: "1/9" (day/month)
+ */
+export function formatDateLabel(dateKey: string, mode: "7d" | "30d"): string {
+  const d = dayjs(dateKey, "YYYY-MM-DD");
+  if (mode === "7d") {
+    return d.format("ddd"); // locale-aware short day
+  }
+  return `${d.date()}/${d.month() + 1}`;
+}
+
+/**
+ * Format an hour as HH:00 string.
+ */
+export function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
 }
