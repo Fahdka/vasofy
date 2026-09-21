@@ -1,0 +1,112 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ["./src/**/*.{ts,tsx}", "./App.tsx"],
+  presets: [require("nativewind/preset")],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          50: "#ECFEFF",
+          100: "#CFFAFE",
+          200: "#A5F3FC",
+          300: "#67E8F9",
+          400: "#22D3EE",
+          500: "#06B6D4",
+          600: "#0891B2",
+          700: "#0E7490",
+          800: "#155E75",
+          900: "#164E63",
+          DEFAULT: "#06B6D4",
+        },
+        secondary: {
+          50: "#F0F9FF",
+          100: "#E0F2FE",
+          200: "#BAE6FD",
+          300: "#7DD3FC",
+          400: "#38BDF8",
+          500: "#0EA5E9",
+          600: "#0284C7",
+          700: "#0369A1",
+          800: "#075985",
+          900: "#0C4A6E",
+          DEFAULT: "#38BDF8",
+        },
+        accent: {
+          50: "#EEF2FF",
+          100: "#E0E7FF",
+          200: "#C7D2FE",
+          300: "#A5B4FC",
+          400: "#818CF8",
+          500: "#6366F1",
+          600: "#4F46E5",
+          700: "#4338CA",
+          800: "#3730A3",
+          900: "#312E81",
+          DEFAULT: "#6366F1",
+        },
+        surface: {
+          DEFAULT: "#FFFFFF",
+          dark: "#1E293B",
+        },
+        background: {
+          DEFAULT: "#F8FAFC",
+          dark: "#0F172A",
+        },
+        textPrimary: {
+          DEFAULT: "#0F172A",
+          dark: "#F1F5F9",
+        },
+        textMuted: {
+          DEFAULT: "#64748B",
+          dark: "#94A3B8",
+        },
+        border: {
+          DEFAULT: "#E2E8F0",
+          dark: "#334155",
+        },
+        success: {
+          DEFAULT: "#10B981",
+          light: "#D1FAE5",
+        },
+        warning: {
+          DEFAULT: "#F59E0B",
+          light: "#FEF3C7",
+        },
+        danger: {
+          DEFAULT: "#EF4444",
+          light: "#FEE2E2",
+        },
+      },
+      fontFamily: {
+        sans: ["PlusJakartaSans_400Regular"],
+        "sans-medium": ["PlusJakartaSans_500Medium"],
+        "sans-semibold": ["PlusJakartaSans_600SemiBold"],
+        "sans-bold": ["PlusJakartaSans_700Bold"],
+      },
+      borderRadius: {
+        xs: "4px",
+        sm: "8px",
+        md: "12px",
+        lg: "16px",
+        xl: "20px",
+        "2xl": "24px",
+        "3xl": "32px",
+      },
+      spacing: {
+        xs: "4px",
+        sm: "8px",
+        md: "16px",
+        lg: "24px",
+        xl: "32px",
+        "2xl": "48px",
+        "3xl": "64px",
+      },
+      boxShadow: {
+        card: "0 2px 8px rgba(0, 0, 0, 0.08)",
+        "card-hover": "0 4px 16px rgba(0, 0, 0, 0.12)",
+        button: "0 2px 4px rgba(6, 182, 212, 0.3)",
+      },
+    },
+  },
+  plugins: [],
+};

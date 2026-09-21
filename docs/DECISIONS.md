@@ -1,0 +1,37 @@
+# Vasofy — Architectural & Version Decisions
+
+## Environment & Core SDK Versions
+
+- **Expo SDK**: `~57.0.24`
+- **React Native**: `0.86.3`
+- **React**: `19.2.3`
+- **TypeScript**: `~6.0.3`
+- **NativeWind**: `^4.2.7`
+- **Tailwind CSS**: `^3.4.19` (Pinned to 3.4 for NativeWind v4 compatibility)
+- **React Native Reanimated**: `4.5.1`
+- **React Native Worklets**: `0.10.1`
+- **Babel Preset Expo**: `57.0.12`
+- **React Native SVG**: `15.15.4`
+- **Lucide Icons**: `^1.47.0` (`lucide-react-native`)
+- **React Navigation**: `@react-navigation/native` `^7.4.1`, `native-stack` `^7.19.2`, `bottom-tabs` `^7.19.2`
+- **Day.js**: `^1.11.23`
+- **Zustand**: `^5.0.15`
+- **AsyncStorage**: `@react-native-async-storage/async-storage` `2.2.0`
+
+## Key Setup Decisions
+
+1. **Scaffold Directory**: Directly initialized in repository root (`VasoFy/`) while preserving existing `.git` repository and history. `package.json` name is lowercase `"vasofy"`.
+2. **NativeWind v4 + Reanimated 4 Setup**:
+   - Reanimated v4 worklet engine operates automatically via `babel-preset-expo`. No manual duplicate `react-native-reanimated/plugin` in `babel.config.js`.
+   - Metro wrapped using `withNativeWind(config, { input: "./global.css" })`.
+3. **Path Alias Resolution**:
+   - Expo SDK 57 supports `tsconfig.json` path aliases natively (`@/*` → `src/*`). No `babel-plugin-module-resolver` needed.
+   - `jest.config.js` maps `^@/(.*)$` → `<rootDir>/src/$1`.
+4. **Theme & Dark Mode**:
+   - Follows system appearance natively (`useColorScheme` + NativeWind).
+   - SVG colors in `GlassFill` programmatically driven by `useThemeColors` hook referencing `src/constants/theme.ts`.
+5. **Component Organization**:
+   - `DesignPreviewScreen` placed under `src/features/settings/DesignPreview.tsx` and exposed via Settings screen in `__DEV__` mode.
+   - Screen components placed under feature directories: `src/features/{hydration,onboarding,settings,statistics}/`.
+6. **Jest Configuration**:
+   - Configured with `jest-expo` preset and `jest.globalSetup.js` setting `TZ = 'Asia/Jakarta'` for cross-platform date consistency.
