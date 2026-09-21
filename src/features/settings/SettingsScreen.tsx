@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
+import { Screen } from "@/components/Screen";
 import { Card } from "@/components/Card";
 import { strings } from "@/constants/strings";
 import { ChevronRight, Palette } from "lucide-react-native";
@@ -13,12 +14,12 @@ export function SettingsScreen({ onOpenDesignPreview }: SettingsScreenProps) {
   const { text } = useThemeColors();
 
   return (
-    <ScrollView className="flex-1 bg-background dark:bg-background-dark p-4">
+    <Screen scrollable>
       <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-4">
         {strings.settings.title}
       </Text>
 
-      {/* Dev Mode Design Preview Entry (Adjustment #3) */}
+      {/* Dev Mode Design Preview Entry */}
       {__DEV__ && (
         <Card className="mb-4">
           <TouchableOpacity
@@ -47,6 +48,6 @@ export function SettingsScreen({ onOpenDesignPreview }: SettingsScreenProps) {
           </Text>
         </View>
       </Card>
-    </ScrollView>
+    </Screen>
   );
 }

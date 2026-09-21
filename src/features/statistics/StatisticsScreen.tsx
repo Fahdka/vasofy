@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { Text } from "react-native";
+import { Screen } from "@/components/Screen";
 import { EmptyState } from "@/components/EmptyState";
 import { BarChart3 } from "lucide-react-native";
 import { strings } from "@/constants/strings";
@@ -9,7 +10,7 @@ export function StatisticsScreen() {
   const { textMuted } = useThemeColors();
 
   return (
-    <View className="flex-1 bg-background dark:bg-background-dark p-4">
+    <Screen>
       <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-4">
         {strings.statistics.title}
       </Text>
@@ -18,6 +19,6 @@ export function StatisticsScreen() {
         title={strings.statistics.noData}
         subtitle={strings.statistics.noDataSubtitle}
       />
-    </View>
+    </Screen>
   );
 }

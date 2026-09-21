@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { Text } from "react-native";
+import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { strings } from "@/constants/strings";
@@ -10,7 +11,7 @@ interface OnboardingScreenProps {
 
 export function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
   return (
-    <View className="flex-1 bg-background dark:bg-background-dark p-6 justify-center">
+    <Screen className="justify-center">
       <Card className="p-6 items-center">
         <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-2 text-center">
           {strings.onboarding.welcome}
@@ -26,6 +27,6 @@ export function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
           style={{ width: "100%" }}
         />
       </Card>
-    </View>
+    </Screen>
   );
 }

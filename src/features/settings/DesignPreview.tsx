@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView } from "react-native";
+import { View, Text } from "react-native";
+import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
@@ -19,7 +20,7 @@ export function DesignPreviewScreen() {
   const [snackbarVisible, setSnackbarVisible] = useState(false);
 
   return (
-    <ScrollView className="flex-1 bg-background dark:bg-background-dark p-4">
+    <Screen scrollable>
       <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-6">
         Design System Preview
       </Text>
@@ -174,6 +175,6 @@ export function DesignPreviewScreen() {
         onUndo={() => setSnackbarVisible(false)}
         onDismiss={() => setSnackbarVisible(false)}
       />
-    </ScrollView>
+    </Screen>
   );
 }

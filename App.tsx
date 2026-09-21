@@ -10,6 +10,7 @@ import {
   PlusJakartaSans_700Bold,
 } from "@expo-google-fonts/plus-jakarta-sans";
 import * as SplashScreen from "expo-splash-screen";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { RootNavigator } from "@/navigation/RootNavigator";
 
 // Keep splash screen visible while loading resources
@@ -40,9 +41,9 @@ export default function App() {
   }
 
   return (
-    <>
+    <SafeAreaProvider>
       <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
       <RootNavigator />
-    </>
+    </SafeAreaProvider>
   );
 }

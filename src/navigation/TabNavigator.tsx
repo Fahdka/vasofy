@@ -1,5 +1,6 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HomeScreen } from "@/features/hydration/HomeScreen";
 import { StatisticsScreen } from "@/features/statistics/StatisticsScreen";
 import { SettingsScreen } from "@/features/settings/SettingsScreen";
@@ -21,6 +22,10 @@ interface TabNavigatorProps {
 
 export function TabNavigator({ onOpenDesignPreview }: TabNavigatorProps) {
   const { surface, border, textMuted } = useThemeColors();
+  const insets = useSafeAreaInsets();
+
+  const bottomInset = Math.max(insets.bottom, 12);
+  const tabBarHeight = 56 + bottomInset;
 
   return (
     <Tab.Navigator
@@ -29,9 +34,9 @@ export function TabNavigator({ onOpenDesignPreview }: TabNavigatorProps) {
         tabBarStyle: {
           backgroundColor: surface,
           borderTopColor: border,
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 8,
+          height: tabBarHeight,
+          paddingBottom: bottomInset,
+          paddingTop: 6,
         },
         tabBarActiveTintColor: "#06B6D4", // primary cyan
         tabBarInactiveTintColor: textMuted,
