@@ -113,7 +113,7 @@ export const strings = {
     reminderInvalidRange: "Jam mulai harus sebelum jam selesai",
     aboutTitle: "Tentang Aplikasi",
     aboutFormula:
-      "Rumus: (berat × 30 ml) + bonus gender + bonus aktivitas, diklem 1.000–5.000 ml.",
+      "Rumus: (berat × 35 ml) + bonus gender + bonus aktivitas, diklem 1.000–5.000 ml.",
     aboutDisclaimer:
       "Vasofy bukan pengganti saran medis profesional.",
     designPreview: "Pratinjau Desain",

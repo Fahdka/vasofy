@@ -48,17 +48,29 @@ export function generateDummyData(
 
     // ~80% of days meet or exceed target, ~20% underachieve
     const isTargetMetDay = prng() > 0.2;
-    const dayTargetGoal = isTargetMetDay
-      ? target * (1 + prng() * 0.4) // 100% to 140%
-      : target * (0.3 + prng() * 0.5); // 30% to 80%
+    const maxPercent = isTargetMetDay
+      ? 1 + prng() * 0.35 // 100% to 135%
+      : 0.3 + prng() * 0.5; // 30% to 80%
+    const dayTargetGoal = target * maxPercent;
 
     let accumulatedMl = 0;
     // Log entries throughout the day (between 07:00 and 21:00 local time)
     let currentHour = 7 + Math.floor(prng() * 2); // Start around 07:00-08:00
 
     while (accumulatedMl < dayTargetGoal && currentHour <= 21) {
-      const preset =
-        validPresets[Math.floor(prng() * validPresets.length)];
+      const maxAllowed = isTargetMetDay
+        ? target * 1.35 - accumulatedMl
+        : dayTargetGoal - accumulatedMl;
+      const suitablePresets = validPresets.filter((p) => p.ml <= maxAllowed);
+      if (
+        isTargetMetDay &&
+        suitablePresets.length === 0 &&
+        accumulatedMl >= target
+      ) {
+        break;
+      }
+      const pool = suitablePresets.length > 0 ? suitablePresets : validPresets;
+      const preset = pool[Math.floor(prng() * pool.length)];
       const minute = Math.floor(prng() * 60);
 
       const timestamp = date

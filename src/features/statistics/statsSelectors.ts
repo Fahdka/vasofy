@@ -17,27 +17,19 @@ export function getStatsSnapshot(
 
   // ─── 7-day average ────────────────────────────────────
   let sum7 = 0;
-  let count7 = 0;
   for (let i = 0; i < 7; i++) {
     const key = today.subtract(i, "day").format("YYYY-MM-DD");
-    if (totalsByDate[key] !== undefined) {
-      sum7 += totalsByDate[key];
-      count7++;
-    }
+    sum7 += totalsByDate[key] ?? 0;
   }
-  const avg7 = count7 > 0 ? Math.round(sum7 / count7) : 0;
+  const avg7 = Math.round(sum7 / 7);
 
   // ─── 30-day average ───────────────────────────────────
   let sum30 = 0;
-  let count30 = 0;
   for (let i = 0; i < 30; i++) {
     const key = today.subtract(i, "day").format("YYYY-MM-DD");
-    if (totalsByDate[key] !== undefined) {
-      sum30 += totalsByDate[key];
-      count30++;
-    }
+    sum30 += totalsByDate[key] ?? 0;
   }
-  const avg30 = count30 > 0 ? Math.round(sum30 / count30) : 0;
+  const avg30 = Math.round(sum30 / 30);
 
   // ─── Days achieved this month ─────────────────────────
   const monthStart = today.startOf("month");

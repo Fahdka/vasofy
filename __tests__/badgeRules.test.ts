@@ -65,14 +65,34 @@ describe("evaluateBadges", () => {
     expect(badges30).toContain("monthMaster");
   });
 
-  it("unlocks overachiever badge when bestDayPercent >= 150", () => {
+  it("keeps overachiever badge locked at 135% achievement", () => {
     const badges = evaluateBadges({
+      totalLogs: 10,
+      daysTargetMet: 1,
+      currentStreak: 1,
+      longestStreak: 1,
+      bestDayPercent: 135,
+    });
+    expect(badges).not.toContain("overachiever");
+  });
+
+  it("unlocks overachiever badge when bestDayPercent >= 150", () => {
+    const badges150 = evaluateBadges({
+      totalLogs: 10,
+      daysTargetMet: 1,
+      currentStreak: 1,
+      longestStreak: 1,
+      bestDayPercent: 150,
+    });
+    expect(badges150).toContain("overachiever");
+
+    const badges160 = evaluateBadges({
       totalLogs: 10,
       daysTargetMet: 1,
       currentStreak: 1,
       longestStreak: 1,
       bestDayPercent: 160,
     });
-    expect(badges).toContain("overachiever");
+    expect(badges160).toContain("overachiever");
   });
 });

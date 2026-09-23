@@ -14,10 +14,11 @@ describe("getStatsSnapshot", () => {
     });
   });
 
-  it("calculates 7-day average correctly based on available logged days in range", () => {
+  it("calculates 7-day and 30-day average dividing by total days (empty days counted as 0)", () => {
+    // Case explicitly requested: only 2 of 7 days filled with 3600 and 2800 ml (total 6400 ml)
     const totals = {
-      "2026-09-21": 2000,
-      "2026-09-20": 1000,
+      "2026-09-21": 3600,
+      "2026-09-20": 2800,
     };
     const targets = {
       "2026-09-21": 2000,
@@ -25,8 +26,10 @@ describe("getStatsSnapshot", () => {
     };
 
     const stats = getStatsSnapshot(totals, targets, todayKey);
-    // 2 days recorded in past 7 days -> sum 3000 / 2 = 1500
-    expect(stats.avg7).toBe(1500);
+    // 6400 / 7 = 914.28... -> 914 ml
+    expect(stats.avg7).toBe(914);
+    // 6400 / 30 = 213.33... -> 213 ml
+    expect(stats.avg30).toBe(213);
   });
 
   it("identifies best day volume and key correctly", () => {
