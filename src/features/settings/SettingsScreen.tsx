@@ -284,11 +284,11 @@ export function SettingsScreen() {
 
             {/* Slots Preview */}
             {isReminderRangeValid && slots.length > 0 && (
-              <View className="bg-primary-50 dark:bg-primary-950/60 p-3 rounded-xl border border-primary-200 dark:border-primary-800">
-                <Text className="text-xs font-sans-semibold text-primary-800 dark:text-primary-200 mb-1">
+              <View className="bg-primary-50 dark:bg-background-dark p-3 rounded-xl border border-primary-200 dark:border-primary-800">
+                <Text className="text-xs font-sans-semibold text-primary-800 dark:text-primary-300 mb-1">
                   {strings.settings.reminderPreview}
                 </Text>
-                <Text className="text-xs font-mono text-primary-900 dark:text-primary-100 font-medium">
+                <Text className="text-xs font-mono text-textPrimary dark:text-textPrimary-dark font-medium">
                   {slots.map((s) => formatHour(s.hour)).join(", ")}
                 </Text>
               </View>

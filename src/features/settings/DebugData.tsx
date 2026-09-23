@@ -10,10 +10,16 @@ import { getTodayKey } from "@/utils/date";
 import { strings } from "@/constants/strings";
 
 export function DebugDataScreen() {
-  const hydrationState = useHydrationStore.getState();
-  const reminderState = useReminderStore.getState();
   const profile = useHydrationStore((s) => s.profile);
+  const onboardingCompleted = useHydrationStore((s) => s.onboardingCompleted);
+  const logs = useHydrationStore((s) => s.logs);
+  const targetHistory = useHydrationStore((s) => s.targetHistory);
+  const unlockedBadges = useHydrationStore((s) => s.unlockedBadges);
+  const hasHydrated = useHydrationStore((s) => s.hasHydrated);
   const resetAll = useHydrationStore((s) => s.resetAll);
+
+  const reminderSettings = useReminderStore((s) => s.settings);
+  const reminderHasHydrated = useReminderStore((s) => s.hasHydrated);
 
   const handleReset = () => {
     Alert.alert(
@@ -34,7 +40,21 @@ export function DebugDataScreen() {
   };
 
   const handleFillDummy = () => {
-    if (!profile) {
+    const currentState = useHydrationStore.getState();
+    let activeProfile = currentState.profile ?? profile;
+
+    if (!activeProfile && currentState.onboardingCompleted) {
+      const todayKey = getTodayKey();
+      const defaultTarget = currentState.targetHistory[todayKey] ?? 2000;
+      activeProfile = {
+        weight: 65,
+        gender: "male",
+        activity: "moderate",
+        dailyTarget: defaultTarget,
+      };
+    }
+
+    if (!activeProfile) {
       Alert.alert("Error", "Isi profil terlebih dahulu via Onboarding");
       return;
     }
@@ -48,7 +68,7 @@ export function DebugDataScreen() {
           text: strings.common.confirm,
           onPress: () => {
             const todayKey = getTodayKey();
-            const dummy = generateDummyData(todayKey, profile);
+            const dummy = generateDummyData(todayKey, activeProfile);
 
             useHydrationStore.setState((state) => ({
               targetHistory: {
@@ -100,12 +120,12 @@ export function DebugDataScreen() {
           <Text className="font-mono text-xs text-textMuted dark:text-textMuted-dark">
             {JSON.stringify(
               {
-                profile: hydrationState.profile,
-                onboardingCompleted: hydrationState.onboardingCompleted,
-                logsCount: hydrationState.logs.length,
-                targetHistoryKeys: Object.keys(hydrationState.targetHistory),
-                unlockedBadges: hydrationState.unlockedBadges,
-                hasHydrated: hydrationState.hasHydrated,
+                profile,
+                onboardingCompleted,
+                logsCount: logs.length,
+                targetHistoryKeys: Object.keys(targetHistory),
+                unlockedBadges,
+                hasHydrated,
               },
               null,
               2,
@@ -123,8 +143,8 @@ export function DebugDataScreen() {
           <Text className="font-mono text-xs text-textMuted dark:text-textMuted-dark">
             {JSON.stringify(
               {
-                settings: reminderState.settings,
-                hasHydrated: reminderState.hasHydrated,
+                settings: reminderSettings,
+                hasHydrated: reminderHasHydrated,
               },
               null,
               2,
