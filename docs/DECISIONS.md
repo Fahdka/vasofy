@@ -17,6 +17,7 @@
 - **Day.js**: `^1.11.23`
 - **Zustand**: `^5.0.15`
 - **AsyncStorage**: `@react-native-async-storage/async-storage` `2.2.0`
+- **Expo Notifications**: `expo-notifications` `~57.0.21`
 
 ## Key Setup Decisions
 
@@ -39,3 +40,9 @@
    - **Context**: Reanimated 4.5.1 strict mode logs `"Reading from value during component render"` when `react-native-css-interop` (NativeWind v4.2.7) evaluates CSS transitions via `useReducer` during render.
    - **Code Audit**: Verified our application code (`GlassFill`, `ProgressBar`, `Snackbar`). Confirmed no `.value` is read during render in custom components. Removed `transition-all` from `OnboardingScreen.tsx`.
    - **Logger Configuration**: Added `configureReanimatedLogger({ level: ReanimatedLogLevel.warn, strict: false })` at top level of `App.tsx` to handle NativeWind v4 interop warning cleanly.
+8. **Smart Hydration Reminder Strategy**:
+   - **Rolling Window 7 Hari**: Menjadwalkan pengingat hingga 7 hari ke depan untuk menghormati batas ~60 notifikasi tertunda (iOS limit 64). Formula jumlah hari `min(7, max(1, floor(60 / slotsPerDay)))`.
+   - **Target Reached Logic**: Hari ini (`d=0`) otomatis dilewati jika `isTodayTargetReached === true`, sehingga pengguna tidak diganggu oleh notifikasi minum saat target hidrasi hari itu sudah terpenuhi.
+   - **Idempoten & Debounced Sync**: `syncReminders` selalu membatalkan seluruh jadwal notifikasi yang ada sebelum menjadwalkan ulang. Dipanggil via hook `useReminderSync` dengan debounce 500ms saat store hydrate, app foreground (`AppState`), perubahan pengaturan, atau pencapaian target.
+   - **Android Channel & Icon**: Menggunakan channel `vasofy-reminders` dengan pentingnya `HIGH`, warna aksen cyan `#06B6D4`, serta konfigurasi notification icon putih monokrom di `app.json`.
+

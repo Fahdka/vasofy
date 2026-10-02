@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Switch,
   Platform,
+  Linking,
+  Animated,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -23,6 +25,11 @@ import {
 } from "@/constants/config";
 import { calculateWaterTarget } from "@/features/calculator/calculateWaterTarget";
 import { buildReminderSlots } from "@/features/reminders/slots";
+import {
+  requestNotificationPermission,
+  getPermissionStatus,
+} from "@/features/reminders/notificationService";
+import { isRunningInExpoGo } from "@/utils/environment";
 import { useHydrationStore } from "@/store/hydrationStore";
 import { useReminderStore } from "@/store/reminderStore";
 import type { RootStackParamList } from "@/navigation/RootNavigator";
@@ -36,6 +43,8 @@ import {
   Palette,
   Bug,
   CheckCircle2,
+  AlertTriangle,
+  ExternalLink,
 } from "lucide-react-native";
 import { useThemeColors, colors } from "@/constants/theme";
 
@@ -45,6 +54,7 @@ export function SettingsScreen() {
   const { text } = useThemeColors();
   const primaryColor = colors.primary[500];
   const tabBarHeight = useBottomTabBarHeight();
+  const inExpoGo = isRunningInExpoGo();
 
   // Stores
   const profile = useHydrationStore((s) => s.profile);
@@ -68,12 +78,70 @@ export function SettingsScreen() {
   // Reminder State
   const [pickerMode, setPickerMode] = useState<"start" | "end" | null>(null);
 
+  // Permission state
+  const [permStatus, setPermStatus] = useState<
+    "granted" | "denied" | "undetermined" | null
+  >(null);
+  const [bannerOpacity] = useState(new Animated.Value(0));
+
   // Validation
   const parsedWeight = parseFloat(weightStr);
   const isWeightValid =
     !isNaN(parsedWeight) &&
     parsedWeight >= WEIGHT_MIN &&
     parsedWeight <= WEIGHT_MAX;
+
+
+  useEffect(() => {
+    let cancelled = false;
+    getPermissionStatus().then((status) => {
+      if (!cancelled) setPermStatus(status);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+
+  // Animasi masuk/keluar banner izin
+  const showsBanner =
+    reminderSettings.enabled && permStatus !== null && permStatus !== "granted";
+
+  useEffect(() => {
+    Animated.timing(bannerOpacity, {
+      toValue: showsBanner ? 1 : 0,
+      duration: 280,
+      useNativeDriver: true,
+    }).start();
+  }, [showsBanner, bannerOpacity]);
+
+  // Handle toggle sakelar pengingat
+  const handleReminderToggle = useCallback(
+    async (wantsEnabled: boolean) => {
+      if (wantsEnabled) {
+        if (inExpoGo) {
+          // Di Expo Go: aktifkan toggle dan simpan pengaturan,
+          // tapi jangan minta izin (notifikasi tidak tersedia).
+          updateReminderSettings({ enabled: true });
+          return;
+        }
+        // Minta izin terlebih dahulu
+        const granted = await requestNotificationPermission();
+        // Perbarui status izin di UI setelah request
+        const newStatus = await getPermissionStatus();
+        setPermStatus(newStatus);
+        if (!granted) {
+          // Jangan aktifkan sakelar — izin ditolak
+          // Banner muncul otomatis lewat permStatus update di atas
+          return;
+        }
+        updateReminderSettings({ enabled: true });
+      } else {
+        // Matikan → useReminderSync akan otomatis membatalkan notifikasi
+        updateReminderSettings({ enabled: false });
+      }
+    },
+    [updateReminderSettings, inExpoGo],
+  );
+
 
   // Handle Target Recalculation Request
   const handleRequestRecalc = () => {
@@ -112,6 +180,9 @@ export function SettingsScreen() {
       )
     : [];
 
+  // Apakah izin ditolak permanen (status "denied" setelah cek ulang)
+  const isPermDeniedPermanent = permStatus === "denied";
+
   return (
     <Screen
       scrollable
@@ -140,6 +211,8 @@ export function SettingsScreen() {
             value={weightStr}
             onChangeText={setWeightStr}
             keyboardType="numeric"
+            accessibilityLabel={strings.settings.weightLabel}
+            accessibilityRole="none"
             className="bg-background dark:bg-background-dark border border-border dark:border-border-dark rounded-xl px-4 py-2.5 text-base text-textPrimary dark:text-textPrimary-dark font-sans"
           />
         </View>
@@ -177,6 +250,10 @@ export function SettingsScreen() {
                 <TouchableOpacity
                   key={item.key}
                   onPress={() => setActivity(item.key as ActivityLevel)}
+                  accessibilityLabel={item.label}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: isActive }}
+                  style={{ minHeight: 44 }}
                   className={`flex-row items-center justify-between p-2.5 rounded-xl border ${
                     isActive
                       ? "bg-primary-100 dark:bg-primary-900 border-primary dark:border-primary-400"
@@ -209,10 +286,10 @@ export function SettingsScreen() {
         />
       </Card>
 
-      {/* SECTION 2: REMINDERS (UI state only) */}
+      {/* SECTION 2: REMINDERS */}
       <Card className="mb-6">
         <View className="flex-row items-center justify-between mb-4">
-          <View className="flex-row items-center">
+          <View className="flex-row items-center flex-1">
             <Bell size={20} color={primaryColor} />
             <Text className="text-lg font-sans-bold text-textPrimary dark:text-textPrimary-dark ml-2">
               {strings.settings.reminderTitle}
@@ -221,20 +298,74 @@ export function SettingsScreen() {
 
           <Switch
             value={reminderSettings.enabled}
-            onValueChange={(enabled) =>
-              updateReminderSettings({ enabled })
-            }
+            onValueChange={handleReminderToggle}
             trackColor={{ false: "#94A3B8", true: primaryColor }}
+            accessibilityLabel={strings.settings.reminderToggle}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: reminderSettings.enabled }}
           />
         </View>
 
-        {reminderSettings.enabled && (
+        {/* Banner Expo Go — informasi netral */}
+        {inExpoGo && reminderSettings.enabled && (
+          <View className="flex-row items-start bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-xl p-3 mb-4 gap-3">
+            <Info
+              size={18}
+              color="#3B82F6"
+              style={{ marginTop: 1 }}
+            />
+            <View className="flex-1">
+              <Text className="text-xs font-sans text-blue-800 dark:text-blue-300 leading-relaxed">
+                {strings.settings.expoGoBanner}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Banner izin ditolak — muncul animasi (hanya di luar Expo Go) */}
+        {!inExpoGo && (
+          <Animated.View style={{ opacity: bannerOpacity }}>
+            {showsBanner && (
+              <View className="flex-row items-start bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800 rounded-xl p-3 mb-4 gap-3">
+                <AlertTriangle
+                  size={18}
+                  color="#F59E0B"
+                  style={{ marginTop: 1 }}
+                />
+                <View className="flex-1">
+                  <Text className="text-xs font-sans-semibold text-orange-800 dark:text-orange-300 mb-1">
+                    {isPermDeniedPermanent
+                      ? strings.settings.permissionDeniedPermanent
+                      : strings.settings.permissionDeniedBanner}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => Linking.openSettings()}
+                    accessibilityLabel={strings.settings.openSettings}
+                    accessibilityRole="button"
+                    style={{ minHeight: 44, justifyContent: "center" }}
+                    className="flex-row items-center mt-1"
+                  >
+                    <ExternalLink size={13} color="#F59E0B" />
+                    <Text className="text-xs font-sans-bold text-orange-700 dark:text-orange-400 ml-1.5">
+                      {strings.settings.openSettings}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+          </Animated.View>
+        )}
+
+        {reminderSettings.enabled && (inExpoGo || permStatus === "granted") && (
           <View className="gap-4">
             {/* Start / End Time buttons */}
             <View className="flex-row gap-3">
               <TouchableOpacity
                 className="flex-1 bg-background dark:bg-background-dark border border-border dark:border-border-dark p-3 rounded-xl items-center"
                 onPress={() => setPickerMode("start")}
+                accessibilityLabel={`${strings.settings.startTime}: ${formatHour(reminderSettings.startHour)}`}
+                accessibilityRole="button"
+                style={{ minHeight: 52 }}
               >
                 <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
                   {strings.settings.startTime}
@@ -247,6 +378,9 @@ export function SettingsScreen() {
               <TouchableOpacity
                 className="flex-1 bg-background dark:bg-background-dark border border-border dark:border-border-dark p-3 rounded-xl items-center"
                 onPress={() => setPickerMode("end")}
+                accessibilityLabel={`${strings.settings.endTime}: ${formatHour(reminderSettings.endHour)}`}
+                accessibilityRole="button"
+                style={{ minHeight: 52 }}
               >
                 <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
                   {strings.settings.endTime}
@@ -263,7 +397,7 @@ export function SettingsScreen() {
               </Text>
             )}
 
-            {/* Interval Selector (1 - 4 hours via SegmentedControl) */}
+            {/* Interval Selector */}
             <View>
               <Text className="text-xs font-sans-semibold text-textMuted dark:text-textMuted-dark mb-2">
                 {strings.settings.intervalLabel}
@@ -354,6 +488,9 @@ export function SettingsScreen() {
           <TouchableOpacity
             className="flex-row items-center justify-between py-2 border-b border-border/50 dark:border-border-dark/50"
             onPress={() => navigation.navigate("DebugData")}
+            accessibilityLabel={strings.settings.debugButton}
+            accessibilityRole="button"
+            style={{ minHeight: 44 }}
           >
             <View className="flex-row items-center">
               <Bug size={18} color={text} />
@@ -367,6 +504,9 @@ export function SettingsScreen() {
           <TouchableOpacity
             className="flex-row items-center justify-between py-2"
             onPress={() => navigation.navigate("DesignPreview")}
+            accessibilityLabel={strings.settings.designPreview}
+            accessibilityRole="button"
+            style={{ minHeight: 44 }}
           >
             <View className="flex-row items-center">
               <Palette size={18} color={text} />

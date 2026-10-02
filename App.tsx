@@ -1,5 +1,5 @@
 import "./global.css";
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback, useRef } from "react";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "react-native";
 import {
@@ -19,6 +19,16 @@ import { RootNavigator } from "@/navigation/RootNavigator";
 import { useHydrationStore } from "@/store/hydrationStore";
 import { useReminderStore } from "@/store/reminderStore";
 import { BadgeEvaluator } from "@/store/badgeEvaluator";
+import { useReminderSync } from "@/features/reminders/useReminderSync";
+import {
+  setupNotificationHandler,
+  addNotificationResponseListener,
+} from "@/features/reminders/notificationService";
+
+// NOTE: Semua akses ke expo-notifications dilakukan melalui
+// notificationService.ts yang menggunakan dynamic import (lazy) sehingga
+// DevicePushTokenAutoRegistration.fx.js tidak dijalankan di Expo Go.
+// Lihat docs/TESTING.md untuk detail lengkap.
 
 // Configure Reanimated Logger to disable strict mode reading warnings from NativeWind CSS interop
 configureReanimatedLogger({
@@ -26,10 +36,16 @@ configureReanimatedLogger({
   strict: false,
 });
 
+// Setup notification handler sekali saat modul dimuat (no-op di Expo Go).
+// Fungsi ini sekarang async (dynamic import), namun fire-and-forget aman.
+setupNotificationHandler().catch(() => {});
+
 // Keep splash screen visible while loading resources and hydrating stores
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-export default function App() {
+// ─── Inner App (di dalam SafeAreaProvider, bisa pakai semua hooks) ────────────
+
+function AppInner() {
   const colorScheme = useColorScheme();
 
   const [fontsLoaded, fontError] = useFonts({
@@ -55,16 +71,43 @@ export default function App() {
     onLayoutRootView();
   }, [onLayoutRootView]);
 
+  // Aktifkan sinkronisasi reminder
+  useReminderSync();
+
+  // Ref untuk NavigationContainer — digunakan tap notifikasi
+  const navigationRef = useRef<{ navigate: (name: string) => void } | null>(
+    null,
+  );
+
+  // Tangani tap notifikasi: navigasi ke tab Beranda.
+  // addNotificationResponseListener di-guard dengan isRunningInExpoGo() — no-op di Expo Go.
+  useEffect(() => {
+    const subscription = addNotificationResponseListener(() => {
+      navigationRef.current?.navigate("MainTabs");
+    });
+    return () => subscription.remove();
+  }, []);
+
   if (!isReady) {
     return null;
   }
 
   return (
-    <SafeAreaProvider>
+    <>
       <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
       <BadgeEvaluator>
         <RootNavigator />
       </BadgeEvaluator>
+    </>
+  );
+}
+
+// ─── Root App ─────────────────────────────────────────────────────
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppInner />
     </SafeAreaProvider>
   );
 }

@@ -1,5 +1,15 @@
 /** All user-facing strings in Bahasa Indonesia */
 export const strings = {
+  notifications: {
+    title: "Vasofy 💧",
+    messages: [
+      "Waktunya minum! 💧 Satu gelas lagi, yuk!",
+      "Targetmu makin dekat. Catat minumanmu sekarang.",
+      "Tubuhmu butuh air. Ambil gelasmu dan minum.",
+      "Jangan lupa hidrasi! Setiap tetes itu penting. ✨",
+      "Minum air sekarang — tubuh sehatmu dimulai dari sini.",
+    ],
+  },
   app: {
     name: "Vasofy",
     tagline: "Every glass counts.",
@@ -111,6 +121,13 @@ export const strings = {
     intervalUnit: "jam",
     reminderPreview: "Pengingat pada:",
     reminderInvalidRange: "Jam mulai harus sebelum jam selesai",
+    permissionDeniedBanner:
+      "Izin notifikasi ditolak. Pengingat tidak akan berfungsi.",
+    openSettings: "Buka Pengaturan",
+    permissionDeniedPermanent:
+      "Izin ditolak permanen. Aktifkan notifikasi Vasofy di Pengaturan Sistem.",
+    expoGoBanner:
+      "Notifikasi pengingat memerlukan versi aplikasi penuh dan belum aktif di pratinjau Expo Go. Pengaturan ini tetap tersimpan dan akan berfungsi di versi aplikasi yang sudah dibangun (development/production build).",
     aboutTitle: "Tentang Aplikasi",
     aboutFormula:
       "Rumus: (berat × 35 ml) + bonus gender + bonus aktivitas, diklem 1.000–5.000 ml.",

@@ -262,13 +262,14 @@ export function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
 
             {/* Target Display */}
             <View className="bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-800 rounded-2xl p-6 items-center w-full mb-4">
-              <Text className="text-4xl font-sans-bold text-primary dark:text-primary-300">
+              <Text className="text-4xl font-sans-bold text-primary-800 dark:text-primary-300">
                 {computedTarget} {strings.home.ml}
               </Text>
               <Text className="text-base font-sans-semibold text-primary-700 dark:text-primary-200 mt-1">
                 {strings.onboarding.glassEquivalent(glassCount)}
               </Text>
             </View>
+
 
             {/* Formula Disclaimer */}
             <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark text-center leading-relaxed mb-6">
