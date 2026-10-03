@@ -1,4 +1,4 @@
-import { useColorScheme as _useColorScheme } from "react-native";
+import { useColorScheme as useNativeWindColorScheme } from "nativewind";
 
 /** Color palette – exported as JS objects for programmatic access (e.g. SVG fills) */
 export const colors = {
@@ -68,8 +68,8 @@ export const glassFillColors = {
 
 /** Use this to get theme-aware values programmatically */
 export function useThemeColors() {
-  const rawScheme = _useColorScheme();
-  const scheme: "light" | "dark" = rawScheme === "dark" ? "dark" : "light";
+  const { colorScheme } = useNativeWindColorScheme();
+  const scheme: "light" | "dark" = colorScheme === "dark" ? "dark" : "light";
   return {
     scheme,
     surface: colors.surface[scheme],

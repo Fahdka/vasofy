@@ -2,122 +2,185 @@
 
 > **Tagline:** *Every glass counts.*
 
-Vasofy adalah aplikasi **Daily Water Tracker & Smart Hydration Reminder** cross-platform (Android & iOS) berbasis React Native dan Expo. Aplikasi ini dirancang untuk membantu pengguna menjaga hidrasi harian melalui perhitungan target air personal berbasis data tubuh, pelacakan visual yang intuitif, serta pengingat cerdas (*Smart Hydration Reminder*).
+Vasofy adalah aplikasi **Daily Water Tracker & Smart Hydration Reminder** cross-platform (Android & iOS) berbasis **React Native** dan **Expo SDK 57**. Aplikasi ini dirancang untuk membantu pengguna membangun dan menjaga kebiasaan hidrasi harian yang sehat melalui kalkulator target personal berbasis data fisik tubuh, antarmuka visual pelacakan real-time yang intuitif, serta sistem pengingat cerdas (*Smart Hydration Reminder*).
+
+---
+
+## 💡 Filosofi Nama
+
+Nama **Vasofy** disintesis dari dua elemen kata:
+- **Vaso-** *(berasal dari Bahasa Latin "vasum / vaso")*: Berarti wadah, gelas, atau pembuluh pelindung cairan kehidupan.
+- **-fy** *(akhiran verba pembentuk aksi)*: Berarti tindakan menjadikan atau membiasakan sesuatu (seperti *clarify*, *simplify*).
+
+Secara menyeluruh, **Vasofy** bermakna *"Menjadikan aktivitas minum air dari gelas sebagai kebiasaan harian yang alami, elegan, dan menyehatkan."*
 
 ---
 
 ## 🚀 Fitur Utama
 
 1. **Onboarding & Kalkulator Target Personalisasi**
-   - Menghitung kebutuhan air harian (ml) otomatis berdasarkan berat badan, jenis kelamin, dan tingkat aktivitas harian.
-   - Rumus: `(Berat × 35 ml) + Bonus Gender (Pria +250ml) + Bonus Aktivitas (Sedentary +0, Light +200, Moderate +400, Active +600, Very Active +800)`.
-   - Diklem aman dalam batas **1.000 ml – 5.000 ml**.
+   - Menghitung kebutuhan air harian (ml) secara otomatis berdasarkan berat badan, jenis kelamin, dan tingkat aktivitas harian.
+   - **Formula:** `(Berat × 35 ml) + Bonus Gender (Pria +250ml) + Bonus Aktivitas (Sedentary +0, Light +200, Moderate +400, Active +600, Very Active +800)`.
+   - Hasil diklem dalam rentang aman **1.000 ml – 5.000 ml**.
 
 2. **Beranda & Pencatatan Hidrasi Real-time**
-   - Ring visual progres hidrasi interaktif dengan persentase dan sisa target harian.
-   - Presets cepat (+200ml, +250ml, +300ml, +500ml) serta input kustom jumlah ml.
-   - Log harian yang dapat disunting (hapus/kurangi entri) secara fleksibel.
+   - Ring visual progres hidrasi interaktif (*GlassFill*) dengan indikator persentase dan sisa kebutuhan harian.
+   - **5 Presets Wadah Cepat:** Gelas (200ml), Botol Kecil (250ml), Botol Sedang (300ml), Tumbler (500ml), dan Kustom ml.
+   - Riwayat log harian dengan kemampuan hapus (*undoable*) dan perhitungkan kembali secara instan.
+   - Modals selebrasi saat target harian berhasil tercapai.
 
 3. **Smart Hydration Reminder (Notifikasi Lokal Terjadwal)**
-   - Integrasi `expo-notifications` dengan strategi *rolling window* 7 hari.
-   - Menjadwalkan pengingat sesuai rentang waktu (misal: 08:00 – 20:00) dan interval pilihan (1, 2, 3, atau 4 jam).
-   - **Fitur Cerdas:** Secara otomatis menghentikan pengingat sisa hari ini ketika target harian pengguna sudah tercapai (`isTodayTargetReached`).
-   - Variasi 5+ pesan pengingat kontekstual berbasis waktu dan slot.
-   - Penanganan izin OS yang ramah pengguna, termasuk deteksi status *denied permanent* dengan shortcut "Buka Pengaturan Sistem".
+   - Integrasi `expo-notifications` dengan strategi *rolling window* hingga 7 hari ke depan (maksimal 60 jadwal simultan).
+   - Penjadwalan fleksibel berdasarkan jam bangun–tidur (misal: 08:00 – 20:00) dan interval pilihan (1, 2, 3, atau 4 jam).
+   - **Fitur Cerdas:** Otomatis membatalkan pengingat sisa hari ini jika target harian pengguna sudah terpenuhi (`isTodayTargetReached`).
+   - Variasi pesan pengingat kontekstual dalam Bahasa Indonesia yang ramah.
+   - Penanganan izin OS yang komunikatif dengan pemicu pengalihan ke Pengaturan Sistem jika ditolak permanen.
 
-4. **Statistik & Lencana Pencapaian (Badges)**
-   - Grafik riwayat hidrasi harian, mingguan, dan bulanan.
-   - Perhitungan Streak (hari berturut-turut mencapai target) yang akurat.
-   - Lencana penghargaan interaktif yang terbuka otomatis saat syarat streak atau total volume terpenuhi.
+4. **Statistik, Streak & Lencana Pencapaian (Badges)**
+   - Grafik riwayat hidrasi harian, mingguan, dan bulanan berbasis `lucide-react-native` dan komponen visual kustom.
+   - Perhitungan **Streak** (jumlah hari berturut-turut mencapai target) yang tahan perubahan zona waktu.
+   - **System Badges:** Pembukaan lencana penghargaan otomatis (misal: *First Glass*, *3-Day Streak*, *7-Day Streak*, *Hydration Master*).
 
-5. **Pengaturan, Tema & Aksesibilitas**
-   - Dukungan Mode Gelap (Dark Mode) dan Mode Terang (Light Mode) yang konsisten di seluruh layar.
-   - Rekalkulasi target hidrasi saat berat badan atau aktivitas berubah.
-   - Alat Debug Data (DEV) untuk reset state, pengisian data dummy, dan simulasi notifikasi.
+5. **Pengaturan, Aksesibilitas & Alat Debug**
+   - Dukungan Mode Gelap (Dark Mode) dan Mode Terang (Light Mode) otomatis / manual dengan kontras tinggi.
+   - Perhitungan ulang target hidrasi otomatis saat profil diubah.
+   - Layar **Debug Data** (khusus pengembangan) untuk reset state, membuat data log simulasi, dan menguji notifikasi.
+
+---
+
+## 🧮 Rumus Target Hidrasi & Disclaimer [VERIFIKASI]
+
+Target minum harian dihitung menggunakan standar perhitungan estimasi cairan tubuh:
+
+$$\text{Target (ml)} = \text{Clamp}_{1000}^{5000} \left( (\text{Berat (kg)} \times 35) + \text{Bonus Gender} + \text{Bonus Aktivitas} \right)$$
+
+### Tabel Parameter:
+
+| Parameter | Nilai |
+| :--- | :--- |
+| **Konstanta Dasar** | $35\text{ ml}$ per kg berat badan |
+| **Bonus Gender** | Pria: $+250\text{ ml}$ \| Wanita: $+0\text{ ml}$ |
+| **Bonus Aktivitas** | Sedentary: $+0\text{ ml}$<br>Light: $+200\text{ ml}$<br>Moderate: $+400\text{ ml}$<br>Active: $+600\text{ ml}$<br>Very Active: $+800\text{ ml}$ |
+| **Batas Aman (Clamping)** | Minimum $1.000\text{ ml}$ (1 L), Maksimum $5.000\text{ ml}$ (5 L) |
+
+> [!IMPORTANT]
+> **DISCLAIMER HUKUM & KESEHATAN [VERIFIKASI]:**
+> Perhitungan target hidrasi dasar $35\text{ ml/kg}$ (dengan kisaran umum $30\text{--}40\text{ ml/kg}$) merupakan **rule of thumb estimasi umum** untuk individu dewasa sehat, bukan preskripsi medis individual.
+> 
+> Pengguna disarankan untuk memverifikasi acuan kecukupan air harian secara mandiri melalui referensi ilmiah berikut:
+> 1. **EFSA (European Food Safety Authority, 2010)** `[VERIFIKASI]` — Scientific Opinion on Dietary Reference Values for water.
+> 2. **NASEM / IOM (National Academies of Sciences, Engineering, and Medicine / Institute of Medicine, 2005)** `[VERIFIKASI]` — Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate.
+> 3. **Permenkes No. 28 Tahun 2019** `[VERIFIKASI]` — Angka Kecukupan Gizi (AKG) yang Dianjurkan untuk Masyarakat Indonesia.
+> 
+> Kebutuhan cairan yang sebenarnya bervariasi berdasarkan kondisi medis (seperti fungsi ginjal atau jantung), iklim/cuaca, status kehamilan/menyusui, serta instruksi dokter.
+
+---
+
+## 🏗️ Arsitektur Sistem & Alur Data (Mermaid Diagram)
+
+```mermaid
+graph TD
+    subgraph UI Layer
+        ONB[OnboardingScreen]
+        HM[HomeScreen / GlassFill]
+        ST[StatsScreen / Badges]
+        SET[SettingsScreen]
+    end
+
+    subgraph State Management
+        HS[(Zustand hydrationStore)]
+        RS[(Zustand reminderStore)]
+    end
+
+    subgraph Logic & Calculations
+        CALC[calculateWaterTarget]
+        STRK[calculateStreak]
+        SLOT[buildReminderSlots]
+    end
+
+    subgraph Service & System Layer
+        ENV[utils/environment.ts]
+        NOTIF[notificationService.ts]
+        EXPO[expo-notifications / OS]
+    end
+
+    ONB -->|Simpan Profil| HS
+    HS -->|Berat, Gender, Aktivitas| CALC
+    CALC -->|Set dailyTarget| HS
+
+    HM -->|Add / Undo Log| HS
+    HS -->|Hitung Log & Target| STRK
+    STRK -->|Update Streak & Badges| ST
+
+    SET -->|Ubah Jam & Interval| RS
+    RS -->|Trigger Sync| NOTIF
+    HS -->|Cek Target Hari Ini| NOTIF
+    
+    NOTIF -->|Cek Runtime| ENV
+    ENV -- Running in Expo Go -->|Bypass / Status expo_go| SET
+    ENV -- Development / Production Build -->|Execute Lazy Import| EXPO
+```
+
+---
+
+## ⚠️ Keterbatasan Runtime & Penanganan Expo Go
+
+Sejak perilisan **Expo SDK 53**, modul `expo-notifications` tidak lagi mendukung pengiriman push/local notifications di dalam runtime **Expo Go** pada platform Android.
+
+### Strategi Graceful Degradation Vasofy:
+1. **Dynamic Lazy Require:** Modul `expo-notifications` tidak diimpor di tingkat teratas (*top-level import*), melainkan dimuat secara dinamis saat runtime melalui helper `getNotifications()`.
+2. **Environment Guard (`environment.ts`):** Aplikasi memeriksa status `ExecutionEnvironment.StoreClient`. Jika berjalan di Expo Go, modul `expo-notifications` **TIDAK PERNAH dimuat**, sehingga terhindar dari *crash fatal* `[runtime not ready]`.
+3. **Penyimpanan Pengaturan Tetap Berfungsi:** Di Expo Go, pengguna tetap dapat mengatur jadwal pengingat, dan pengaturan tersimpan dengan aman di `reminderStore`. Tampilan banner biru informatif memberi tahu pengguna bahwa notifikasi berdering membutuhkan *Development Build* atau *Production APK*.
 
 ---
 
 ## 🛠️ Stack Teknologi
 
-- **Framework:** Expo SDK 57 (React Native 0.86)
-- **Language:** TypeScript 5.x (Strict Mode)
-- **Styling:** NativeWind v4 (TailwindCSS 3.4) + Vanilla CSS System
-- **State Management:** Zustand 5.x (`hydrationStore`, `reminderStore` dengan `AsyncStorage` persistence)
-- **Notifikasi:** `expo-notifications` ~57.0.21
-- **Icons & UI:** Lucide React Native, Reanimated v3, React Native Community DateTimePicker
+- **Core Framework:** Expo SDK 57 (React Native 0.86)
+- **Bahasa Pemrograman:** TypeScript ~6.0.3 (Strict Type Checking)
+- **Styling & UI:** NativeWind v4 (TailwindCSS 3.4), Reanimated v3, Lucide React Native Icons
+- **State Management & Persistensi:** Zustand 5.x + `@react-native-async-storage/async-storage`
+- **Date & Time Utilities:** Day.js + React Native Community DateTimePicker
+- **Pengujian:** Jest, `jest-expo` (10 Test Suites / 61 Unit Tests)
 
 ---
 
-## 📂 Struktur Proyek
+## ⚙️ Panduan Menjalankan & Quality Assurance
 
-```text
-VasoFy/
-├── assets/                  # Ikon aplikasi, splash screen, dan notification icon
-├── docs/                    # Dokumentasi arsitektur, keputusan, dan pengujian
-│   ├── DECISIONS.md         # Keputusan teknis & pendaftaran versi
-│   ├── SPEC.md              # Spesifikasi spesifikasi bisnis & rumus
-│   └── TESTING.md           # Panduan pengujian & daftar pengujian otomatis
-├── src/
-│   ├── components/          # Komponen UI reusable (Screen, Card, Button, Modal, dll)
-│   ├── constants/           # Tema warna, konfigurasi, dan lokalisasi Bahasa Indonesia
-│   ├── features/
-│   │   ├── calculator/      # Logika kalkulator target hidrasi
-│   │   ├── hydration/       # Layar Beranda, Log, dan ring visual
-│   │   ├── onboarding/      # Flow onboarding 3 langkah
-│   │   ├── reminders/       # Notification service, slots logic, dan hook sync
-│   │   ├── settings/        # Layar Pengaturan & kalkulasi ulang
-│   │   └── stats/           # Layar Statistik, grafik, dan Badges
-│   ├── navigation/          # React Navigation Stack & Bottom Tabs
-│   ├── store/               # Zustand stores (hydrationStore, reminderStore)
-│   ├── types/               # TypeScript interfaces & types
-│   └── utils/               # Utility date, formatting, dan streak
-├── __tests__/               # 10 Jest Test Suites (61 unit tests)
-├── App.tsx                  # Root Application & Notification Response Listener
-└── app.json                 # Konfigurasi Expo & Plugin expo-notifications
-```
-
----
-
-## ⚙️ Cara Menjalankan
-
-### 1. Prasyarat
-- Node.js v18+ dan npm
-- Aplikasi **Expo Go** pada HP Android/iOS (atau Android Emulator / iOS Simulator)
-
-### 2. Instalasi Dependensi
+### 1. Instalasi Dependensi
 ```bash
 npm install
 ```
 
-### 3. Menjalankan Server Development
+### 2. Menjalankan Mode Pengembang (Expo Go)
 ```bash
 npx expo start
 ```
-Pindai QR code dari terminal menggunakan aplikasi **Expo Go** di Android atau kamera di iOS.
+*Pindai QR Code dengan aplikasi Expo Go pada perangkat Android/iOS.*
 
-### 4. Menjalankan Pengujian & Quality Assurance
+### 3. Eksekusi Pengujian & Audit Kualitas Kode
 ```bash
-# Type check TypeScript
+# 1. Type Check TypeScript
 npx tsc --noEmit
 
-# Linting ESLint
+# 2. Linting ESLint (Expo Config)
 npx expo lint
 
-# Unit Testing dengan Jest
+# 3. Unit Testing dengan Jest
 npm test
+
+# 4. Verifikasi Metro Bundler Build (Android)
+npx expo export --platform android
+
+# 5. Audit Kesehatan Proyek Expo
+npx expo-doctor
 ```
 
 ---
 
-## 🎨 Catatan Aset Ikon
+## 🔮 Rencana Pengembangan Masa Depan (Roadmap)
 
-> [!NOTE]
-> File aset `assets/icon.png` (384 KB) saat ini berfungsi sebagai placeholder visual aplikasi. Pada versi rilis produksi mendatang, file ikon dapat diganti dengan berkas PNG berukuran teroptimasi (misal: 1024×1024px, < 100 KB) sesuai panduan desain merek Vasofy.
-
----
-
-## 🧪 Hasil Pengujian & Kualitas Kode
-
-- **TypeScript:** 0 Error (`npx tsc --noEmit`)
-- **ESLint:** 0 Error (`npx expo lint`)
-- **Jest Unit Tests:** 10 Test Suites Passed / 61 Unit Tests Passed (100%)
+- [ ] **Home Screen Widgets:** Dukungan Widget iOS (WidgetKit) dan Android (AppWidget) untuk mencatat minum air langsung dari layar utama HP.
+- [ ] **Integrasi Health Kit:** Sinkronisasi dua arah data hidrasi dengan Apple Health & Google Health Connect / Google Fit.
+- [ ] **Kustomisasi Visual & Audio:** Pilihan efek suara notifikasi kustom (gemericik air) dan pilihan avatar botol 3D interaktif.
+- [ ] **Social Hydration Challenge:** Fitur berbagi streak dan tantangan hidrasi bersama teman.

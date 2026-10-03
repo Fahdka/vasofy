@@ -1,6 +1,10 @@
 import React, { type ReactNode } from "react";
-import { View, ScrollView, type ViewStyle } from "react-native";
+import { Platform, View, ScrollView, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+// NOTE: GradientMeshBackground is intentionally removed from Screen.
+// It is now rendered ONCE at the TabNavigator level (behind PagerView),
+// preventing 3x duplicate renders that caused gesture jank on Android.
 
 interface ScreenProps {
   children: ReactNode;
@@ -25,7 +29,7 @@ export function Screen({
 
   if (scrollable) {
     return (
-      <View className={`flex-1 bg-background dark:bg-background-dark ${className}`} style={style}>
+      <View className={`flex-1 ${className}`} style={style}>
         <ScrollView
           className="flex-1"
           contentContainerStyle={[
@@ -34,6 +38,17 @@ export function Screen({
             contentContainerStyle,
           ]}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          // ── Gesture conflict fix ────────────────────────────────────
+          // On Android, nestedScrollEnabled tells the native touch dispatcher
+          // that this ScrollView participates in nested scrolling. This causes
+          // Android to correctly dispatch HORIZONTAL gestures to the parent
+          // PagerView while keeping VERTICAL gestures owned by this ScrollView.
+          // Without this, a quick diagonal swipe (common on mobile) gets fully
+          // consumed by ScrollView and PagerView never sees the horizontal delta.
+          // On iOS, UIScrollView already uses velocity projection to hand off
+          // gesture direction to parent — no extra prop needed.
+          nestedScrollEnabled={Platform.OS === "android"}
         >
           {children}
         </ScrollView>
@@ -43,10 +58,10 @@ export function Screen({
 
   return (
     <View
-      className={`flex-1 bg-background dark:bg-background-dark px-4 ${className}`}
+      className={`flex-1 px-4 ${className}`}
       style={[containerStyle, style]}
     >
-      {children}
+      <View style={{ flex: 1 }}>{children}</View>
     </View>
   );
 }

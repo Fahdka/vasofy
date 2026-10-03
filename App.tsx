@@ -45,8 +45,16 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // ─── Inner App (di dalam SafeAreaProvider, bisa pakai semua hooks) ────────────
 
+import { useColorScheme as useNativeWindColorScheme } from "nativewind";
+import { useThemeStore } from "@/store/themeStore";
+
 function AppInner() {
-  const colorScheme = useColorScheme();
+  const { colorScheme, setColorScheme } = useNativeWindColorScheme();
+  const themeMode = useThemeStore((s) => s.themeMode);
+
+  useEffect(() => {
+    setColorScheme(themeMode);
+  }, [themeMode, setColorScheme]);
 
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,

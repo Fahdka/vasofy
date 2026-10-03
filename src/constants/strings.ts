@@ -101,6 +101,10 @@ export const strings = {
   },
   settings: {
     title: "Pengaturan",
+    themeTitle: "Tampilan",
+    themeSystem: "Sistem",
+    themeLight: "Terang",
+    themeDark: "Gelap",
     profileTitle: "Profil",
     editProfile: "Edit Profil",
     weightLabel: "Berat badan (kg)",

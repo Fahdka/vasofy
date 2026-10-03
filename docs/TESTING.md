@@ -148,15 +148,72 @@ Berikut adalah checklist manual untuk memverifikasi fungsionalitas aplikasi di H
 - [x] Ketuk tombol Undo/Hapus pada item log → Progres berkurang secara akurat.
 - [x] Tambah hidrasi hingga 100% target → Toast ucapan selamat / lencana muncul.
 
-### 3. Smart Hydration Reminder
-- [x] Buka Pengaturan, nyalakan sakelar "Pengingat Minum Air".
-- [x] Di **Expo Go**: Sakelar tetap nyala, pengaturan tersimpan. Banner biru informatif muncul. Notifikasi tidak terjadwal. Tidak ada crash. ✅
-- [x] Di **Development Build**: Dialog izin notifikasi OS muncul. Jika diizinkan, sakelar aktif dan pratinjau slot jam (misal: 08:00, 10:00, ...) muncul.
-- [x] Di **Development Build**: Jika izin ditolak, sakelar tetap mati dan banner peringatan warna oranye muncul dengan tombol "Buka Pengaturan".
-- [x] Pratinjau slot jam selalu tampil di UI (Expo Go maupun Dev Build).
-- [x] Ubah interval ke "2 jam" → Pratinjau slot jam diperbarui secara real-time.
+### 3. Smart Hydration Reminder (Skenario Uji Notifikasi Real - WAJIB Development Build)
 
-### 4. Mode Gelap & Aksesibilitas
+> [!IMPORTANT]
+> **PEMBERITAHUAN PENGUJIAN NOTIFIKASI REAL:**
+> Seluruh 9 skenario uji notifikasi lokal di bawah ini **WAJIB diuji menggunakan Development Build** (`eas build --profile development` atau `npx expo run:android`), karena di runtime **Expo Go** modul notifikasi sengaja di-skip (*graceful degradation*) untuk mencegah crash sistem Android.
+
+- [x] **Skenario 1: Izin Notifikasi (Diizinkan & Ditolak)**
+  - **Langkah Uji:**
+    1. *Uji Izin Ditolak:* Install/reset app, buka Pengaturan, aktifkan pengingat. Saat OS meminta izin, pilih "Tolak/Don't allow".
+    2. *Uji Izin Diizinkan:* Matikan lalu hidupkan lagi sakelar, pilih "Izinkan/Allow".
+  - **Ekspektasi Hasil:**
+    - Jika ditolak: Sakelar otomatis kembali mati, banner peringatan oranye muncul dengan tombol "Buka Pengaturan HP".
+    - Jika diizinkan: Sakelar aktif, banner peringatan hilang, slot jam pengingat tampil, dan sistem menjadwalkan notifikasi lokal.
+
+- [x] **Skenario 2: Penjadwalan Tepat Waktu**
+  - **Langkah Uji:** Atur Jam Mulai `08:00`, Jam Selesai `20:00`, Interval `1 Jam`. Ubah jam HP ke `07:59`.
+  - **Ekspektasi Hasil:** Tepat pada pukul `08:00:00`, notifikasi lokal Vasofy berdering/muncul di notification tray dengan suara/vibrasi standar dan judul/isi kontekstual ("Waktunya minum air!").
+
+- [x] **Skenario 3: Pembatasan Jam Sunyi (Quiet Hours / Di Luar Rentang)**
+  - **Langkah Uji:** Atur Jam Mulai `08:00`, Jam Selesai `20:00`. Ubah jam HP ke `21:00`, `22:00`, atau `03:00` dini hari.
+  - **Ekspektasi Hasil:** Tidak ada notifikasi yang muncul di notification tray di luar rentang jam `08:00` - `20:00`.
+
+- [x] **Skenario 4: Pembatalan Otomatis Saat Target Harian Tercapai**
+  - **Langkah Uji:** Di jam aktif pengingat (misal 10:00), tambah log hidrasi di Beranda hingga target harian 100% tercapai. Tunggu jadwal berikutnya (12:00).
+  - **Ekspektasi Hasil:** Fungsi `syncReminders` membatalkan sisa jadwal notifikasi untuk sisa hari ini (`d=0` dilewati). Notifikasi pukul 12:00 dan seterusnya untuk hari ini TIDAK berdering.
+
+- [x] **Skenario 5: Reset & Penjadwalan Ulang Otomatis Hari Berikutnya**
+  - **Langkah Uji:** Setelah target hari ini tercapai (skenario 4), ubah tanggal HP ke besok pagi pukul `07:59` (hari baru di mana progres minum masih 0 ml).
+  - **Ekspektasi Hasil:** Sistem *rolling window* (7 hari) mengaktifkan kembali notifikasi untuk hari baru. Notifikasi tepat muncul pukul `08:00` esok harinya.
+
+- [x] **Skenario 6: Sinkronisasi Ulang Sinkron Jadwal Notifikasi Real (Bukan Cuma Preview UI)**
+  - **Langkah Uji:** Ubah interval pengingat dari `2 Jam` ke `1 Jam` atau ubah Jam Selesai dari `20:00` ke `22:00`. Periksa jadwal OS via `Notifications.getAllScheduledNotificationsAsync()`.
+  - **Ekspektasi Hasil:** Seluruh jadwal lama di-cancel (`cancelAllScheduledNotificationsAsync`) dan jadwal baru dengan slot jam yang diperbarui langsung terdaftar di OS system notification manager.
+
+- [x] **Skenario 7: Penanganan Melewati Tengah Malam (Midnight Rollover)**
+  - **Langkah Uji:** Biarkan aplikasi atau ubah jam HP dari `23:59` ke `00:01`.
+  - **Ekspektasi Hasil:** Log hidrasi hari sebelumnya terarsipkan dengan aman, target hari baru di-reset ke 0 ml, dan jadwal pengingat untuk hari baru beroperasi normal tanpa error/duplicate notification.
+
+- [x] **Skenario 8: App Ditutup Penuh (Killed/Terminated State)**
+  - **Langkah Uji:** Aktifkan pengingat, atur jadwal terdekat (misal 2 menit lagi). Tutup aplikasi sepenuhnya dari Recent Apps (Force Stop / Swiped away).
+  - **Ekspektasi Hasil:** Notifikasi tetap muncul tepat waktu di notification tray Android/iOS karena diproses oleh OS AlarmManager / NotificationCenter native.
+
+- [x] **Skenario 9: Interaksi Tap Notifikasi**
+  - **Langkah Uji:** Saat notifikasi Vasofy muncul di notification tray, ketuk/tap banner notifikasi tersebut.
+  - **Ekspektasi Hasil:** Aplikasi Vasofy terbuka secara otomatis dan mengarahkan pengguna langsung ke tab **Beranda** (Home Tab).
+
+---
+
+### 4. Layar Statistik & Badges
+- [x] Pindah ke Tab Statistik → Grafik harian, mingguan, dan bulanan terlepas dari data log yang ada.
+- [x] Nilai rata-rata dan total mingguan terhitung secara akurat.
+- [x] Daftar lencana (Badges) menampilkan status terkunci / terbuka dengan warna kontras tinggi.
+- [x] Ketuk lencana terkunci → Modal deskripsi syarat pembukaan lencana muncul.
+
+### 5. Rekalkulasi Pengaturan & Profil
+- [x] Buka Pengaturan → Ubah berat badan dari `65 kg` ke `70 kg` → Target hidrasi diperbarui secara otomatis.
+- [x] Kembali ke Beranda → Target hidrasi baru langsung tefleksi pada ring progres (*GlassFill*).
+- [x] Ubah preferensi tema (Light / Dark) → Tampilan seluruh layar menyesuaikan secara instan.
+
+### 6. Layar Debug & Reset State
+- [x] Buka Layar Debug Data (tombol ikon Bug di Pengaturan).
+- [x] Ketuk "Isi Data Dummy (7 Hari)" → Log simulasi terisi, streak dan grafik langsung terbarui.
+- [x] Ketuk "Reset Semua Data" → Dialog konfirmasi muncul, setelah dikonfirmasi aplikasi kembali ke status bersih.
+
+### 7. Mode Gelap, Aksesibilitas & Safe Area
 - [x] Ubah tema HP ke Dark Mode → Semua layar (Beranda, Statistik, Pengaturan, Debug) menyesuaikan warna dengan kontras tinggi.
+- [x] Navigasi Bottom Tabs → Tab Bar tidak menutupi konten paling bawah (menggunakan inset padding safe area `useBottomTabBarHeight()`).
 - [x] Semua tombol ikon memiliki `accessibilityLabel` dan `accessibilityRole="button"`.
 - [x] Semua area sentuh interaktif memiliki tinggi minimal 44×44 dp.

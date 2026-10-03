@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text } from "react-native";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
+import { GlassCard } from "@/components/GlassCard";
 import { Chip } from "@/components/Chip";
 import { ProgressBar } from "@/components/ProgressBar";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -12,6 +12,11 @@ import { Modal } from "@/components/Modal";
 import { QuickAddCard } from "@/components/QuickAddCard";
 import { GlassFill } from "@/components/GlassFill";
 import { Droplet } from "lucide-react-native";
+import { GlassIcon } from "@/components/icons/GlassIcon";
+import { BottleSmallIcon } from "@/components/icons/BottleSmallIcon";
+import { BottleMediumIcon } from "@/components/icons/BottleMediumIcon";
+import { TumblerIcon } from "@/components/icons/TumblerIcon";
+import { CustomIcon } from "@/components/icons/CustomIcon";
 
 export function DesignPreviewScreen() {
   const [glassPercentage, setGlassPercentage] = useState(65);
@@ -22,13 +27,13 @@ export function DesignPreviewScreen() {
   return (
     <Screen scrollable>
       <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-6">
-        Design System Preview
+        Design System & Glassmorphism Preview
       </Text>
 
       {/* Hero Glass Fill Section */}
-      <Card className="items-center py-6 mb-6">
+      <GlassCard variant="elevated" useRealBlur={true} style={{ alignItems: "center", paddingVertical: 24, marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
-          GlassFill Component
+          GlassFill Component (Elevated Real Blur)
         </Text>
         <GlassFill
           percentage={glassPercentage}
@@ -49,12 +54,72 @@ export function DesignPreviewScreen() {
             onPress={() => setGlassPercentage((p) => Math.min(100, p + 15))}
           />
         </View>
-      </Card>
+      </GlassCard>
+
+      {/* GlassCard Variants Showcase */}
+      <View className="mb-6 gap-3">
+        <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark">
+          GlassCard Intensity Variants
+        </Text>
+        <GlassCard variant="elevated" useRealBlur={false}>
+          <Text className="text-sm font-sans-bold text-textPrimary dark:text-textPrimary-dark">
+            Elevated Variant (Simulated Glass)
+          </Text>
+          <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
+            Strongest glass opacity, top-left directional light rim, primary ambient shadow.
+          </Text>
+        </GlassCard>
+        <GlassCard variant="default" useRealBlur={false}>
+          <Text className="text-sm font-sans-bold text-textPrimary dark:text-textPrimary-dark">
+            Default Variant
+          </Text>
+          <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
+            Standard glass card layout for main dashboard cards and charts.
+          </Text>
+        </GlassCard>
+        <GlassCard variant="subtle" useRealBlur={false}>
+          <Text className="text-sm font-sans-bold text-textPrimary dark:text-textPrimary-dark">
+            Subtle Variant
+          </Text>
+          <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
+            Lightweight glass transparency for secondary info and nested list containers.
+          </Text>
+        </GlassCard>
+      </View>
+
+      {/* Custom Container SVG Icons Showcase */}
+      <GlassCard variant="default" style={{ marginBottom: 24 }}>
+        <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
+          Custom SVG Container Icons
+        </Text>
+        <View className="flex-row items-center justify-around py-2">
+          <View className="items-center">
+            <GlassIcon size={32} color="#06B6D4" strokeWidth={1.8} />
+            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">Gelas (200ml)</Text>
+          </View>
+          <View className="items-center">
+            <BottleSmallIcon size={32} color="#06B6D4" strokeWidth={1.8} />
+            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">Botol K (330ml)</Text>
+          </View>
+          <View className="items-center">
+            <BottleMediumIcon size={32} color="#06B6D4" strokeWidth={1.8} />
+            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">Botol S (600ml)</Text>
+          </View>
+          <View className="items-center">
+            <TumblerIcon size={32} color="#06B6D4" strokeWidth={1.8} />
+            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">Tumbler (1L)</Text>
+          </View>
+          <View className="items-center">
+            <CustomIcon size={32} color="#06B6D4" strokeWidth={1.8} />
+            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">Kustom</Text>
+          </View>
+        </View>
+      </GlassCard>
 
       {/* Buttons Section */}
-      <Card className="mb-6">
+      <GlassCard variant="default" style={{ marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
-          Buttons
+          Buttons (Interactive Reanimated Spring Scale)
         </Text>
         <View className="gap-3">
           <Button title="Primary Button" onPress={() => {}} variant="primary" />
@@ -63,10 +128,10 @@ export function DesignPreviewScreen() {
           <Button title="Loading Button" onPress={() => {}} loading />
           <Button title="Disabled Button" onPress={() => {}} disabled />
         </View>
-      </Card>
+      </GlassCard>
 
       {/* Chips Section */}
-      <Card className="mb-6">
+      <GlassCard variant="default" style={{ marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
           Chips
         </Text>
@@ -77,18 +142,18 @@ export function DesignPreviewScreen() {
           <Chip label="Danger" variant="danger" />
           <Chip label="Accent" variant="accent" />
         </View>
-      </Card>
+      </GlassCard>
 
       {/* Progress Bar Section */}
-      <Card className="mb-6">
+      <GlassCard variant="default" style={{ marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
           ProgressBar
         </Text>
         <ProgressBar percent={glassPercentage} showLabel />
-      </Card>
+      </GlassCard>
 
       {/* Segmented Control Section */}
-      <Card className="mb-6">
+      <GlassCard variant="default" style={{ marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
           SegmentedControl
         </Text>
@@ -101,31 +166,37 @@ export function DesignPreviewScreen() {
           selected={segmentedVal}
           onSelect={setSegmentedVal}
         />
-      </Card>
+      </GlassCard>
 
       {/* Quick Add Cards */}
-      <Card className="mb-6">
+      <GlassCard variant="default" style={{ marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
           QuickAddCard
         </Text>
-        <View className="flex-row justify-between">
-          <QuickAddCard
-            label="Gelas"
-            ml={200}
-            onPress={() => setSnackbarVisible(true)}
-          />
-          <QuickAddCard
-            label="Botol"
-            ml={600}
-            onPress={() => setSnackbarVisible(true)}
-          />
+        <View className="flex-row justify-between gap-3">
+          <View style={{ flex: 1 }}>
+            <QuickAddCard
+              label="Gelas"
+              ml={200}
+              containerType="glass"
+              onPress={() => setSnackbarVisible(true)}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <QuickAddCard
+              label="Botol Sedang"
+              ml={600}
+              containerType="mediumBottle"
+              onPress={() => setSnackbarVisible(true)}
+            />
+          </View>
         </View>
-      </Card>
+      </GlassCard>
 
       {/* Modals & Interactive Overlays */}
-      <Card className="mb-12">
+      <GlassCard variant="default" style={{ marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
-          Modal & Toast
+          Modal & Floating Action Button (FAB)
         </Text>
         <View className="gap-3">
           <Button
@@ -139,10 +210,10 @@ export function DesignPreviewScreen() {
             onPress={() => setSnackbarVisible(true)}
           />
         </View>
-      </Card>
+      </GlassCard>
 
       {/* Empty State Sample */}
-      <Card className="mb-12">
+      <GlassCard variant="subtle" style={{ marginBottom: 32 }}>
         <EmptyState
           icon={<Droplet size={48} color="#06B6D4" />}
           title="Belum Ada Catatan"
@@ -150,16 +221,16 @@ export function DesignPreviewScreen() {
           actionLabel="Tambah Air"
           onAction={() => setSnackbarVisible(true)}
         />
-      </Card>
+      </GlassCard>
 
       {/* Modal instance */}
       <Modal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
-        title="Contoh Modal Sheet"
+        title="Contoh Modal Sheet Glassmorphism"
       >
         <Text className="text-textPrimary dark:text-textPrimary-dark font-sans my-4">
-          Ini adalah modal bottom sheet reusable untuk Vasofy.
+          Ini adalah modal bottom sheet reusable dengan frosted glass background BlurView.
         </Text>
         <Button
           title="Tutup Modal"

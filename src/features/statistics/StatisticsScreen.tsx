@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from "react";
-import { View, Text } from "react-native";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
+import { View, Text, useColorScheme } from "react-native";
+import { useTabBarHeight } from "@/hooks/useTabBarHeight";
 import dayjs from "dayjs";
 import { Screen } from "@/components/Screen";
-import { Card } from "@/components/Card";
+import { GlassCard } from "@/components/GlassCard";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { WaterBarChart, type BarChartItem } from "./WaterBarChart";
 import { useHydrationStore } from "@/store/hydrationStore";
@@ -29,7 +29,9 @@ import { useThemeColors, colors } from "@/constants/theme";
 export function StatisticsScreen() {
   const { textMuted } = useThemeColors();
   const primaryColor = colors.primary[500];
-  const tabBarHeight = useBottomTabBarHeight();
+  const tabBarHeight = useTabBarHeight();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
 
   const logs = useHydrationStore((s) => s.logs);
   const targetHistory = useHydrationStore((s) => s.targetHistory);
@@ -37,37 +39,30 @@ export function StatisticsScreen() {
   const profile = useHydrationStore((s) => s.profile);
 
   const [mode, setMode] = useState<"7d" | "30d">("7d");
-
   const todayKey = getTodayKey();
 
-  // Pure selectors with useMemo
   const totalsByDate = useMemo(() => selectTotalsByDate(logs), [logs]);
   const streak = useMemo(
     () => selectStreak(totalsByDate, targetHistory, todayKey),
-    [totalsByDate, targetHistory, todayKey],
+    [totalsByDate, targetHistory, todayKey]
   );
   const stats = useMemo(
     () => selectStats(totalsByDate, targetHistory, todayKey),
-    [totalsByDate, targetHistory, todayKey],
+    [totalsByDate, targetHistory, todayKey]
   );
 
-  // Build chart dataset for 7d or 30d
   const chartData = useMemo<BarChartItem[]>(() => {
     const days = mode === "7d" ? 7 : 30;
     const result: BarChartItem[] = [];
     const today = dayjs(todayKey, "YYYY-MM-DD");
-
     for (let i = days - 1; i >= 0; i--) {
       const date = today.subtract(i, "day");
       const key = date.format("YYYY-MM-DD");
       const total = totalsByDate[key] ?? 0;
-      const target =
-        targetHistory[key] ?? profile?.dailyTarget ?? 2000;
+      const target = targetHistory[key] ?? profile?.dailyTarget ?? 2000;
       const label = formatDateLabel(key, mode);
-
       result.push({ dateKey: key, total, target, label });
     }
-
     return result;
   }, [mode, todayKey, totalsByDate, targetHistory, profile]);
 
@@ -83,7 +78,7 @@ export function StatisticsScreen() {
         {strings.statistics.title}
       </Text>
 
-      {/* Toggle 7 / 30 Hari */}
+      {/* Toggle 7 / 30 Days */}
       <View className="mb-4">
         <SegmentedControl
           segments={[
@@ -95,148 +90,276 @@ export function StatisticsScreen() {
         />
       </View>
 
-      {/* Bar Chart Card */}
-      <Card className="mb-6 p-4">
+      {/* Chart Card — simulated glass (chart is complex enough, no extra blur) */}
+      <GlassCard variant="default" useRealBlur={false} style={{ marginBottom: 16 }}>
         <Text className="text-base font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
           {mode === "7d"
             ? strings.statistics.weeklyAvg
             : strings.statistics.monthlyAvg}
         </Text>
         <WaterBarChart data={chartData} mode={mode} height={210} />
-      </Card>
+      </GlassCard>
 
-      {/* Stats Summary Cards Grid */}
-      <View className="mb-6 gap-3">
-        {/* Row 1: Averages */}
-        <View className="flex-row gap-3">
-          <Card className="flex-1 p-4">
-            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mb-1">
-              Rata-rata Harian ({mode === "7d" ? "7 hr" : "30 hr"})
-            </Text>
-            <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
-              {mode === "7d" ? stats.avg7 : stats.avg30} {strings.home.ml}
-            </Text>
-            <Text className="text-[10px] font-sans text-textMuted dark:text-textMuted-dark mt-1">
-              {strings.statistics.avgNote}
-            </Text>
-          </Card>
+      {/* ── BENTO GRID ── */}
 
-          <Card className="flex-1 p-4 justify-between">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
-                {strings.statistics.thisMonth}
+      {/* Row 1: Streak Hero — full width, taller, real blur (it's the hero/fixed element) */}
+      <GlassCard
+        variant="elevated"
+        useRealBlur={true}
+        style={{ marginBottom: 12 }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ flex: 1 }}>
+            {/* Scrim label for contrast — always readable regardless of blur backdrop */}
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(249,115,22,0.20)"
+                  : "rgba(249,115,22,0.14)",
+                borderRadius: 8,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+                alignSelf: "flex-start",
+                marginBottom: 6,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 10,
+                  fontWeight: "700",
+                  color: isDark ? "#fb923c" : "#9a3412",
+                  textTransform: "uppercase",
+                  letterSpacing: 0.8,
+                }}
+              >
+                Streak aktif
               </Text>
-              <Calendar size={18} color={primaryColor} />
+            </View>
+
+            {/* Scrim behind the large streak number for guaranteed contrast on BlurView */}
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(15,23,42,0.40)"
+                  : "rgba(255,255,255,0.55)",
+                borderRadius: 12,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+                alignSelf: "flex-start",
+                marginBottom: 4,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 52,
+                  fontWeight: "800",
+                  color: isDark ? "#fdba74" : "#c2410c",
+                  lineHeight: 58,
+                }}
+              >
+                {streak.current}
+              </Text>
+            </View>
+
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: "400",
+                color: isDark ? "rgba(203,213,225,0.85)" : "rgba(71,85,105,0.90)",
+                marginTop: 2,
+              }}
+            >
+              {strings.statistics.day} berturut-turut
+            </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "400",
+                color: isDark ? "rgba(148,163,184,0.80)" : "rgba(100,116,139,0.85)",
+                marginTop: 4,
+              }}
+            >
+              🏆 Rekor terbaik: {streak.longest} {strings.statistics.day}
+            </Text>
+          </View>
+
+          <View
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: 24,
+              backgroundColor: isDark
+                ? "rgba(249,115,22,0.18)"
+                : "rgba(249,115,22,0.12)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Flame size={38} color="#F97316" />
+          </View>
+        </View>
+      </GlassCard>
+
+      {/* Row 2: Average + Monthly — two medium bento items */}
+      <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
+        {/* Daily Average — slightly wider */}
+        <GlassCard variant="default" useRealBlur={false} style={{ flex: 6 }}>
+          <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mb-1">
+            Rata-rata Harian ({mode === "7d" ? "7hr" : "30hr"})
+          </Text>
+          <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
+            {mode === "7d" ? stats.avg7 : stats.avg30}
+          </Text>
+          <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
+            {strings.home.ml}
+          </Text>
+          <Text className="text-[10px] font-sans text-textMuted dark:text-textMuted-dark mt-1">
+            {strings.statistics.avgNote}
+          </Text>
+        </GlassCard>
+
+        {/* Monthly Target */}
+        <GlassCard variant="default" useRealBlur={false} style={{ flex: 5 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
+              {strings.statistics.thisMonth}
+            </Text>
+            <Calendar size={16} color={primaryColor} />
+          </View>
+          <Text className="text-xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mt-2">
+            {stats.daysAchievedThisMonth}
+            <Text className="text-base font-sans text-textMuted dark:text-textMuted-dark">
+              /{daysInMonth}
+            </Text>
+          </Text>
+          <Text className="text-[10px] font-sans text-textMuted dark:text-textMuted-dark mt-1">
+            Hari target tercapai
+          </Text>
+        </GlassCard>
+      </View>
+
+      {/* Row 3: Best Day — compact, single row */}
+      <GlassCard variant="subtle" useRealBlur={false} style={{ marginBottom: 20 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 12,
+                backgroundColor: isDark
+                  ? "rgba(234,179,8,0.18)"
+                  : "rgba(234,179,8,0.12)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Trophy size={18} color="#EAB308" />
             </View>
             <View>
-              <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mt-2">
-                {stats.daysAchievedThisMonth} / {daysInMonth}
-              </Text>
-              <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
-                Hari target tercapai
-              </Text>
-            </View>
-          </Card>
-        </View>
-
-        {/* Row 2: Streak & Best Day */}
-        <View className="flex-row gap-3">
-          <Card className="flex-1 p-4">
-            <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
-                Streak
-              </Text>
-              <Flame size={18} color="#F97316" />
-            </View>
-            <Text className="text-xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
-              {streak.current} {strings.statistics.day}
-            </Text>
-            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-0.5">
-              Rekor: {streak.longest} {strings.statistics.day}
-            </Text>
-          </Card>
-
-          <Card className="flex-1 p-4">
-            <View className="flex-row items-center justify-between mb-2">
               <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
                 {strings.statistics.bestDay}
               </Text>
-              <Trophy size={18} color="#EAB308" />
+              <Text className="text-base font-sans-bold text-textPrimary dark:text-textPrimary-dark">
+                {stats.bestDayMl} {strings.home.ml}
+              </Text>
             </View>
-            <Text className="text-xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
-              {stats.bestDayMl} {strings.home.ml}
-            </Text>
-            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-0.5">
-              {stats.bestDayKey
-                ? dayjs(stats.bestDayKey).format("D MMM YYYY")
-                : "-"}
-            </Text>
-          </Card>
+          </View>
+          <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
+            {stats.bestDayKey ? dayjs(stats.bestDayKey).format("D MMM YYYY") : "-"}
+          </Text>
         </View>
-      </View>
+      </GlassCard>
 
-      {/* Badges Collection Grid */}
-      <View className="mb-6">
+      {/* Badges Collection */}
+      <View style={{ marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-3">
           {strings.statistics.badgesTitle}
         </Text>
 
-        <View className="flex-row flex-wrap justify-between gap-y-3">
-          {BADGE_IDS.map((badgeId: BadgeId) => {
-            const isUnlocked = !!unlockedBadges[badgeId];
-            const title =
-              strings.achievements[
-                badgeId as keyof typeof strings.achievements
-              ] as string;
-            const desc =
-              strings.achievements[
-                `${badgeId}Desc` as keyof typeof strings.achievements
-              ] as string;
+        {/* Render badge pairs in explicit rows to prevent flex-wrap gap bugs */}
+        {(() => {
+          const rows: BadgeId[][] = [];
+          for (let i = 0; i < BADGE_IDS.length; i += 2) {
+            rows.push(BADGE_IDS.slice(i, i + 2) as BadgeId[]);
+          }
+          return rows.map((row, rowIdx) => (
+            <View
+              key={rowIdx}
+              style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}
+            >
+              {row.map((badgeId) => {
+                const isUnlocked = !!unlockedBadges[badgeId];
+                const title = strings.achievements[
+                  badgeId as keyof typeof strings.achievements
+                ] as string;
+                const desc = strings.achievements[
+                  `${badgeId}Desc` as keyof typeof strings.achievements
+                ] as string;
 
-            return (
-              <View key={badgeId} style={{ width: "48%" }}>
-                <Card
-                  className={`p-3 h-32 justify-between ${
-                    isUnlocked
-                      ? "bg-primary-50/50 dark:bg-primary-950/40 border-primary-200 dark:border-primary-800"
-                      : "opacity-60"
-                  }`}
-                >
-                  <View className="flex-row items-center justify-between">
-                    <View
-                      className={`w-8 h-8 rounded-full items-center justify-center ${
-                        isUnlocked
-                          ? "bg-primary-100 dark:bg-primary-900"
-                          : "bg-gray-200 dark:bg-gray-800"
-                      }`}
+                return (
+                  <View key={badgeId} style={{ flex: 1 }}>
+                    <GlassCard
+                      variant={isUnlocked ? "default" : "subtle"}
+                      useRealBlur={false}
+                      style={{ flex: 1 }}
                     >
-                      {isUnlocked ? (
-                        <Award size={18} color={primaryColor} />
-                      ) : (
-                        <Lock size={16} color={textMuted} />
-                      )}
-                    </View>
-                    {isUnlocked && (
-                      <CheckCircle2 size={16} color="#10B981" />
-                    )}
-                  </View>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          marginBottom: 12,
+                        }}
+                      >
+                        <View
+                          style={{
+                            width: 34,
+                            height: 34,
+                            borderRadius: 12,
+                            backgroundColor: isUnlocked
+                              ? isDark
+                                ? "rgba(6,182,212,0.20)"
+                                : "rgba(6,182,212,0.14)"
+                              : isDark
+                              ? "rgba(100,116,139,0.20)"
+                              : "rgba(100,116,139,0.12)",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          {isUnlocked ? (
+                            <Award size={18} color={primaryColor} />
+                          ) : (
+                            <Lock size={16} color={textMuted} />
+                          )}
+                        </View>
+                        {isUnlocked && <CheckCircle2 size={16} color="#10B981" />}
+                      </View>
 
-                  <View>
-                    <Text className="text-sm font-sans-bold text-textPrimary dark:text-textPrimary-dark">
-                      {title}
-                    </Text>
-                    <Text
-                      className="text-[11px] font-sans text-textMuted dark:text-textMuted-dark mt-0.5"
-                      numberOfLines={2}
-                    >
-                      {desc}
-                    </Text>
+                      <Text
+                        className="text-sm font-sans-bold text-textPrimary dark:text-textPrimary-dark"
+                        style={{ opacity: isUnlocked ? 1 : 0.55 }}
+                        numberOfLines={2}
+                      >
+                        {title}
+                      </Text>
+                      <Text
+                        className="text-[11px] font-sans text-textMuted dark:text-textMuted-dark mt-1"
+                        numberOfLines={3}
+                        style={{ opacity: isUnlocked ? 1 : 0.45 }}
+                      >
+                        {desc}
+                      </Text>
+                    </GlassCard>
                   </View>
-                </Card>
-              </View>
-            );
-          })}
-        </View>
+                );
+              })}
+              {/* If odd number of badges, fill last slot with empty spacer */}
+              {row.length < 2 && <View style={{ flex: 1 }} />}
+            </View>
+          ));
+        })()}
       </View>
     </Screen>
   );

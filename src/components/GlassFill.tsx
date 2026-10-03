@@ -7,6 +7,7 @@ import Animated, {
   withSpring,
   withRepeat,
   withTiming,
+  cancelAnimation,
   Easing,
 } from "react-native-reanimated";
 import { useThemeColors } from "@/constants/theme";
@@ -24,6 +25,12 @@ interface GlassFillProps {
   currentMl?: number;
   /** Target volume in ml (optional display) */
   targetMl?: number;
+  /**
+   * When false, the wave animation is paused (cancelAnimation on native thread).
+   * Use this to stop the Reanimated worklet when the tab is not visible.
+   * Defaults to true so standalone usage works without wiring.
+   */
+  isActive?: boolean;
 }
 
 export function GlassFill({
@@ -32,6 +39,7 @@ export function GlassFill({
   height = 280,
   currentMl,
   targetMl,
+  isActive = true,
 }: GlassFillProps) {
   const { glassFill } = useThemeColors();
   const clampedPercent = Math.min(100, Math.max(0, percentage));
@@ -48,16 +56,23 @@ export function GlassFill({
     });
   }, [clampedPercent, fillProgress]);
 
+  // Pause / resume wave animation based on tab visibility.
+  // cancelAnimation() stops the withRepeat worklet on the native Reanimated thread,
+  // eliminating CPU/GPU cost when the tab is off-screen.
   useEffect(() => {
-    wavePhase.value = withRepeat(
-      withTiming(Math.PI * 2, {
-        duration: 2200,
-        easing: Easing.linear,
-      }),
-      -1,
-      false
-    );
-  }, [wavePhase]);
+    if (isActive) {
+      wavePhase.value = withRepeat(
+        withTiming(Math.PI * 2, {
+          duration: 2200,
+          easing: Easing.linear,
+        }),
+        -1,
+        false
+      );
+    } else {
+      cancelAnimation(wavePhase);
+    }
+  }, [isActive, wavePhase]);
 
   // Tapered Glass Geometry Constants
   const cx = width / 2;

@@ -8,10 +8,11 @@ import {
   Platform,
   Linking,
   Animated,
+  useColorScheme,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
+import { useTabBarHeight } from "@/hooks/useTabBarHeight";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/Card";
@@ -46,6 +47,9 @@ import {
   AlertTriangle,
   ExternalLink,
 } from "lucide-react-native";
+import { useColorScheme as useNativeWindColorScheme } from "nativewind";
+import { useThemeStore, type ThemeMode } from "@/store/themeStore";
+import * as Haptics from "expo-haptics";
 import { useThemeColors, colors } from "@/constants/theme";
 
 export function SettingsScreen() {
@@ -53,8 +57,22 @@ export function SettingsScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { text } = useThemeColors();
   const primaryColor = colors.primary[500];
-  const tabBarHeight = useBottomTabBarHeight();
+  const tabBarHeight = useTabBarHeight();
   const inExpoGo = isRunningInExpoGo();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
+  // Theme Store & NativeWind Color Scheme API
+  const { setColorScheme } = useNativeWindColorScheme();
+  const themeMode = useThemeStore((s) => s.themeMode);
+  const setThemeMode = useThemeStore((s) => s.setThemeMode);
+
+  const handleThemeChange = (val: string) => {
+    const mode = val as ThemeMode;
+    setThemeMode(mode);
+    setColorScheme(mode);
+    Haptics.selectionAsync();
+  };
 
   // Stores
   const profile = useHydrationStore((s) => s.profile);
@@ -192,6 +210,25 @@ export function SettingsScreen() {
       <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-4">
         {strings.settings.title}
       </Text>
+
+      {/* SECTION 0: APPEARANCE & THEME */}
+      <Card className="mb-6">
+        <View className="flex-row items-center mb-3">
+          <Palette size={20} color={primaryColor} />
+          <Text className="text-lg font-sans-bold text-textPrimary dark:text-textPrimary-dark ml-2">
+            {strings.settings.themeTitle}
+          </Text>
+        </View>
+        <SegmentedControl
+          segments={[
+            { label: strings.settings.themeSystem, value: "system" },
+            { label: strings.settings.themeLight, value: "light" },
+            { label: strings.settings.themeDark, value: "dark" },
+          ]}
+          selected={themeMode}
+          onSelect={handleThemeChange}
+        />
+      </Card>
 
       {/* SECTION 1: PROFILE & TARGET RECALCULATION */}
       <Card className="mb-6">
@@ -418,12 +455,43 @@ export function SettingsScreen() {
 
             {/* Slots Preview */}
             {isReminderRangeValid && slots.length > 0 && (
-              <View className="bg-primary-50 dark:bg-background-dark p-3 rounded-xl border border-primary-200 dark:border-primary-800">
-                <Text className="text-xs font-sans-semibold text-primary-800 dark:text-primary-300 mb-1">
+              <View
+                style={{
+                  backgroundColor: isDark
+                    ? "rgba(30,58,138,0.35)"   // deep blue-950 style, always solid readable bg
+                    : "rgba(239,246,255,1.0)",  // blue-50 fully opaque light
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: isDark
+                    ? "rgba(59,130,246,0.35)"
+                    : "rgba(59,130,246,0.30)",
+                  padding: 12,
+                }}
+              >
+                {/* Scrim label — solid text, high contrast */}
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontWeight: "700",
+                    color: isDark ? "#93c5fd" : "#1d4ed8", // blue-300 dark / blue-700 light
+                    marginBottom: 6,
+                    letterSpacing: 0.3,
+                    textTransform: "uppercase",
+                  }}
+                >
                   {strings.settings.reminderPreview}
                 </Text>
-                <Text className="text-xs font-mono text-textPrimary dark:text-textPrimary-dark font-medium">
-                  {slots.map((s) => formatHour(s.hour)).join(", ")}
+                {/* Reminder time text — solid bg underneath, always readable */}
+                <Text
+                  style={{
+                    fontSize: 13,
+                    fontFamily: "monospace",
+                    fontWeight: "600",
+                    color: isDark ? "#e2e8f0" : "#1e293b", // slate-200 dark / slate-800 light
+                    lineHeight: 20,
+                  }}
+                >
+                  {slots.map((s) => formatHour(s.hour)).join("  ·  ")}
                 </Text>
               </View>
             )}
