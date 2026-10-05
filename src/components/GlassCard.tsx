@@ -74,6 +74,13 @@ const shadowByVariant: Record<
   subtle: { shadowRadius: 8, elevation: 4, shadowOpacity: 0.6 },
 };
 
+/** Intentionally varied corner radii per hierarcy level — deliberate asymmetry breaks uniform AI look. */
+const radiusByVariant: Record<GlassCardVariant, number> = {
+  elevated: 28,
+  default: 20,
+  subtle: 16,
+};
+
 export function GlassCard({
   children,
   variant = "default",
@@ -103,10 +110,11 @@ export function GlassCard({
   const rimColor = isDark ? rimColorDark : rimColorLight;
   const shadowColor = isDark ? shadowColorDark : shadowColorLight;
   const { shadowRadius, elevation, shadowOpacity } = shadowByVariant[variant];
+  const radius = radiusByVariant[variant];
 
   // Outer shell: overflow MUST be "visible" so Android elevation/shadow renders
   const outerStyle: ViewStyle = {
-    borderRadius: 20,
+    borderRadius: radius,
     overflow: "visible",
     shadowColor,
     shadowOffset: { width: 0, height: 4 },
@@ -118,7 +126,7 @@ export function GlassCard({
 
   // Inner clip layer: overflow:"hidden" clips bg/BlurView to rounded corners
   const innerClipStyle: ViewStyle = {
-    borderRadius: 20,
+    borderRadius: radius,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: rimColor,
@@ -146,7 +154,7 @@ export function GlassCard({
           onPress={onPress}
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
-          style={{ borderRadius: 20, overflow: "hidden" }}
+          style={{ borderRadius: radius, overflow: "hidden" }}
         >
           {glassContent}
         </TouchableOpacity>
