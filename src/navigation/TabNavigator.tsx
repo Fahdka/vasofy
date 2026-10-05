@@ -5,7 +5,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HomeScreen } from "@/features/hydration/HomeScreen";
 import { StatisticsScreen } from "@/features/statistics/StatisticsScreen";
 import { SettingsScreen } from "@/features/settings/SettingsScreen";
-import { Home, BarChart2, Settings } from "lucide-react-native";
+import { HomeTabIcon } from "@/components/icons/tabs/HomeTabIcon";
+import { StatsTabIcon } from "@/components/icons/tabs/StatsTabIcon";
+import { SettingsTabIcon } from "@/components/icons/tabs/SettingsTabIcon";
 import { strings } from "@/constants/strings";
 import { useThemeColors } from "@/constants/theme";
 import { GradientMeshBackground } from "@/components/GradientMeshBackground";
@@ -32,15 +34,33 @@ function CustomTabBar({ activeIndex, onTabPress }: CustomTabBarProps) {
   const tabs = [
     {
       label: strings.tabs.home,
-      icon: <Home size={22} color={activeIndex === 0 ? "#06B6D4" : textMuted} />,
+      icon: (
+        <HomeTabIcon
+          size={22}
+          color={activeIndex === 0 ? "#06B6D4" : textMuted}
+          strokeWidth={activeIndex === 0 ? 2.0 : 1.7}
+        />
+      ),
     },
     {
       label: strings.tabs.statistics,
-      icon: <BarChart2 size={22} color={activeIndex === 1 ? "#06B6D4" : textMuted} />,
+      icon: (
+        <StatsTabIcon
+          size={22}
+          color={activeIndex === 1 ? "#06B6D4" : textMuted}
+          strokeWidth={activeIndex === 1 ? 2.0 : 1.7}
+        />
+      ),
     },
     {
       label: strings.tabs.settings,
-      icon: <Settings size={22} color={activeIndex === 2 ? "#06B6D4" : textMuted} />,
+      icon: (
+        <SettingsTabIcon
+          size={22}
+          color={activeIndex === 2 ? "#06B6D4" : textMuted}
+          strokeWidth={activeIndex === 2 ? 2.0 : 1.7}
+        />
+      ),
     },
   ];
 
