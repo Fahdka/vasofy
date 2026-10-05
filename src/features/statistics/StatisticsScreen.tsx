@@ -179,7 +179,7 @@ export function StatisticsScreen() {
                 marginTop: 4,
               }}
             >
-              🏆 Rekor terbaik: {streak.longest} {strings.statistics.day}
+              Rekor terbaik: {streak.longest} {strings.statistics.day}
             </Text>
           </View>
 
