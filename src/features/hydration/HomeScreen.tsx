@@ -35,8 +35,6 @@ import { getTodayKey, formatTodayFull } from "@/utils/date";
 import type { ContainerType, WaterLog } from "@/types";
 import {
   Trash2,
-  Droplet,
-  Sparkles,
 } from "lucide-react-native";
 import { useThemeColors, colors } from "@/constants/theme";
 import { GlassIcon } from "@/components/icons/GlassIcon";
@@ -44,6 +42,8 @@ import { BottleSmallIcon } from "@/components/icons/BottleSmallIcon";
 import { BottleMediumIcon } from "@/components/icons/BottleMediumIcon";
 import { TumblerIcon } from "@/components/icons/TumblerIcon";
 import { CustomIcon } from "@/components/icons/CustomIcon";
+import { VasoMascot } from "@/components/mascot/VasoMascot";
+import type { VasoState } from "@/components/mascot/VasoMascot";
 
 export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
   const { textMuted } = useThemeColors();
@@ -76,6 +76,10 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
   const percentage = Math.round((currentMl / targetMl) * 100);
   const currentGlasses = Math.round(currentMl / GLASS_ML);
   const totalGlasses = Math.round(targetMl / GLASS_ML);
+
+  // Derive Vaso mascot state from today's progress percentage
+  const vasoState: VasoState =
+    percentage >= 70 ? "happy" : percentage >= 30 ? "neutral" : "sleepy";
 
   const [quickAddModalOpen, setQuickAddModalOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
@@ -188,12 +192,19 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
           </View>
         </View>
 
-        {/* Hero Glass Card */}
+        {/* Hero Glass Card — Vaso mascot floats above GlassFill */}
         <GlassCard
           variant="elevated"
           useRealBlur={true}
           style={{ alignItems: "center", marginBottom: 24, paddingVertical: 24 }}
         >
+          {/* Vaso mascot — state driven by today's progress; animation paused when tab inactive */}
+          <VasoMascot
+            state={vasoState}
+            size={72}
+            isActive={isActive}
+            style={{ marginBottom: 4 }}
+          />
           <GlassFill
             percentage={percentage}
             currentMl={currentMl}
@@ -222,7 +233,14 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
             <GlassCard variant="subtle" useRealBlur={false}>
               {/* Omit actionLabel/onAction here so FabButton is the sole '+' trigger on HomeScreen */}
               <EmptyState
-                icon={<Droplet size={36} color={textMuted} />}
+                icon={
+                  <VasoMascot
+                    state="sleepy"
+                    size={72}
+                    isActive={isActive}
+                    style={{ marginBottom: 4 }}
+                  />
+                }
                 title={strings.home.emptyLogTitle}
                 subtitle={strings.home.emptyLogSubtitle}
               />
@@ -363,29 +381,31 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
         onClose={() => setShowCelebrationModal(false)}
         title={strings.home.celebrationTitle}
       >
-        <View style={{ alignItems: "center", paddingVertical: 16 }}>
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 32,
-              backgroundColor: "rgba(16,185,129,0.18)",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 16,
-            }}
-          >
-            <Sparkles size={36} color="#10B981" />
-          </View>
-          <Text className="text-base font-sans text-textMuted dark:text-textMuted-dark text-center mb-6">
-            {strings.home.celebrationText}
-          </Text>
-          <Button
-            title={strings.common.ok}
-            onPress={() => setShowCelebrationModal(false)}
-            style={{ width: "100%" }}
+        {/* Asymmetric hero layout: Vaso + text side-by-side for a fresher feel */}
+        <View style={{ flexDirection: "row", alignItems: "flex-start", paddingVertical: 12, marginBottom: 12 }}>
+          <VasoMascot
+            state="celebrating"
+            size={80}
+            isActive={showCelebrationModal}
+            style={{ marginRight: 16, flexShrink: 0 }}
           />
+          <View style={{ flex: 1, paddingTop: 4 }}>
+            <Text
+              className="text-base font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-2"
+              style={{ lineHeight: 22 }}
+            >
+              {strings.home.celebrationHeadline}
+            </Text>
+            <Text className="text-sm font-sans text-textMuted dark:text-textMuted-dark" style={{ lineHeight: 20 }}>
+              {strings.home.celebrationText}
+            </Text>
+          </View>
         </View>
+        <Button
+          title={strings.common.ok}
+          onPress={() => setShowCelebrationModal(false)}
+          style={{ width: "100%" }}
+        />
       </Modal>
 
       {/* Undo Delete Snackbar */}

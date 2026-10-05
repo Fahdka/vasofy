@@ -19,8 +19,9 @@ import {
 import { calculateWaterTarget } from "@/features/calculator/calculateWaterTarget";
 import { useHydrationStore } from "@/store/hydrationStore";
 import type { Gender, ActivityLevel } from "@/types";
-import { Droplet, CheckCircle2 } from "lucide-react-native";
+import { CheckCircle2 } from "lucide-react-native";
 import { useThemeColors, colors } from "@/constants/theme";
+import { VasoMascot } from "@/components/mascot/VasoMascot";
 
 interface OnboardingScreenProps {
   onFinish?: () => void;
@@ -109,9 +110,7 @@ export function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
       {step === 1 && (
         <View className="flex-1 justify-center py-8">
           <Card className="p-6 items-center">
-            <View className="w-20 h-20 rounded-full bg-primary-100 dark:bg-primary-900 items-center justify-center mb-6">
-              <Droplet size={48} color={primaryColor} />
-            </View>
+            <VasoMascot state="neutral" size={100} style={{ marginBottom: 8 }} />
 
             <Text className="text-3xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-2 text-center">
               {strings.onboarding.step1Title}
