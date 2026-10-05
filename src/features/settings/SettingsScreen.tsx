@@ -15,7 +15,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTabBarHeight } from "@/hooks/useTabBarHeight";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Screen } from "@/components/Screen";
-import { Card } from "@/components/Card";
+import { GlassCard } from "@/components/GlassCard";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -212,10 +212,24 @@ export function SettingsScreen() {
       </Text>
 
       {/* SECTION 0: APPEARANCE & THEME */}
-      <Card className="mb-6">
-        <View className="flex-row items-center mb-3">
-          <Palette size={20} color={primaryColor} />
-          <Text className="text-lg font-sans-bold text-textPrimary dark:text-textPrimary-dark ml-2">
+      <GlassCard variant="default" useRealBlur={false} style={{ marginBottom: 40 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 12,
+              backgroundColor: isDark
+                ? "rgba(6,182,212,0.20)"
+                : "rgba(6,182,212,0.12)",
+              alignItems: "center",
+              justifyContent: "center",
+              marginRight: 12,
+            }}
+          >
+            <Palette size={20} color={primaryColor} />
+          </View>
+          <Text className="text-xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
             {strings.settings.themeTitle}
           </Text>
         </View>
@@ -228,13 +242,27 @@ export function SettingsScreen() {
           selected={themeMode}
           onSelect={handleThemeChange}
         />
-      </Card>
+      </GlassCard>
 
       {/* SECTION 1: PROFILE & TARGET RECALCULATION */}
-      <Card className="mb-6">
-        <View className="flex-row items-center mb-4">
-          <User size={20} color={primaryColor} />
-          <Text className="text-lg font-sans-bold text-textPrimary dark:text-textPrimary-dark ml-2">
+      <GlassCard variant="subtle" useRealBlur={false} style={{ marginBottom: 40 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 12,
+              backgroundColor: isDark
+                ? "rgba(6,182,212,0.20)"
+                : "rgba(6,182,212,0.12)",
+              alignItems: "center",
+              justifyContent: "center",
+              marginRight: 12,
+            }}
+          >
+            <User size={20} color={primaryColor} />
+          </View>
+          <Text className="text-xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
             {strings.settings.profileTitle}
           </Text>
         </View>
@@ -321,14 +349,28 @@ export function SettingsScreen() {
           size="sm"
           style={{ width: "100%" }}
         />
-      </Card>
+      </GlassCard>
 
       {/* SECTION 2: REMINDERS */}
-      <Card className="mb-6">
-        <View className="flex-row items-center justify-between mb-4">
-          <View className="flex-row items-center flex-1">
-            <Bell size={20} color={primaryColor} />
-            <Text className="text-lg font-sans-bold text-textPrimary dark:text-textPrimary-dark ml-2">
+      <GlassCard variant="default" useRealBlur={false} style={{ marginBottom: 40 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 12,
+                backgroundColor: isDark
+                  ? "rgba(6,182,212,0.20)"
+                  : "rgba(6,182,212,0.12)",
+                alignItems: "center",
+                justifyContent: "center",
+                marginRight: 12,
+              }}
+            >
+              <Bell size={20} color={primaryColor} />
+            </View>
+            <Text className="text-xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
               {strings.settings.reminderTitle}
             </Text>
           </View>
@@ -521,13 +563,27 @@ export function SettingsScreen() {
             }}
           />
         )}
-      </Card>
+      </GlassCard>
 
       {/* SECTION 3: ABOUT & DISCLAIMER */}
-      <Card className="mb-6">
-        <View className="flex-row items-center mb-3">
-          <Info size={20} color={primaryColor} />
-          <Text className="text-lg font-sans-bold text-textPrimary dark:text-textPrimary-dark ml-2">
+      <GlassCard variant="subtle" useRealBlur={false} style={{ marginBottom: 40 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 12,
+              backgroundColor: isDark
+                ? "rgba(6,182,212,0.20)"
+                : "rgba(6,182,212,0.12)",
+              alignItems: "center",
+              justifyContent: "center",
+              marginRight: 12,
+            }}
+          >
+            <Info size={20} color={primaryColor} />
+          </View>
+          <Text className="text-xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
             {strings.settings.aboutTitle}
           </Text>
         </View>
@@ -544,14 +600,31 @@ export function SettingsScreen() {
         <Text className="text-[11px] font-sans text-textMuted dark:text-textMuted-dark leading-relaxed">
           {strings.settings.aboutDisclaimer}
         </Text>
-      </Card>
+      </GlassCard>
 
       {/* SECTION 4: DEV ONLY TOOLS */}
       {__DEV__ && (
-        <Card className="mb-6 gap-2">
-          <Text className="text-xs font-sans-semibold text-textMuted dark:text-textMuted-dark mb-1">
-            Pengembang (DEV)
-          </Text>
+        <GlassCard variant="default" useRealBlur={false} style={{ marginBottom: 40 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 12,
+                backgroundColor: isDark
+                  ? "rgba(100,116,139,0.20)"
+                  : "rgba(100,116,139,0.12)",
+                alignItems: "center",
+                justifyContent: "center",
+                marginRight: 12,
+              }}
+            >
+              <Bug size={20} color={primaryColor} />
+            </View>
+            <Text className="text-xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
+              Pengembang (DEV)
+            </Text>
+          </View>
 
           <TouchableOpacity
             className="flex-row items-center justify-between py-2 border-b border-border/50 dark:border-border-dark/50"
@@ -584,7 +657,7 @@ export function SettingsScreen() {
             </View>
             <ChevronRight size={18} color={text} />
           </TouchableOpacity>
-        </Card>
+        </GlassCard>
       )}
 
       {/* Target Recalculation Confirmation Modal */}

@@ -220,6 +220,7 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
 
           {todayProgress.logs.length === 0 ? (
             <GlassCard variant="subtle" useRealBlur={false}>
+              {/* Omit actionLabel/onAction here so FabButton is the sole '+' trigger on HomeScreen */}
               <EmptyState
                 icon={<Droplet size={36} color={textMuted} />}
                 title={strings.home.emptyLogTitle}
