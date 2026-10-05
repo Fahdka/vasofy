@@ -1,0 +1,6 @@
+{
+  "java.project.exclusionFilters": [
+    "**/android/**",
+    "**/node_modules/**"
+  ]
+}
