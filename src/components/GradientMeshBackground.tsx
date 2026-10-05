@@ -42,7 +42,7 @@ export function GradientMeshBackground() {
         colors={
           isDark
             ? ["rgba(6,182,212,0.22)", "transparent"]
-            : ["rgba(6,182,212,0.14)", "transparent"]
+            : ["rgba(6,182,212,0.28)", "transparent"]
         }
         style={{
           position: "absolute",
@@ -61,7 +61,7 @@ export function GradientMeshBackground() {
         colors={
           isDark
             ? ["rgba(99,102,241,0.20)", "transparent"]
-            : ["rgba(99,102,241,0.12)", "transparent"]
+            : ["rgba(99,102,241,0.25)", "transparent"]
         }
         style={{
           position: "absolute",
@@ -80,7 +80,7 @@ export function GradientMeshBackground() {
         colors={
           isDark
             ? ["rgba(139,92,246,0.14)", "transparent"]
-            : ["rgba(139,92,246,0.08)", "transparent"]
+            : ["rgba(139,92,246,0.18)", "transparent"]
         }
         style={{
           position: "absolute",
