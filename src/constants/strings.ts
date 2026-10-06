@@ -21,6 +21,24 @@ export const strings = {
     settings: "Pengaturan",
   },
   home: {
+    greetings: {
+      morning: {
+        base: "Selamat Pagi",
+        full: (name?: string) => (name ? `Selamat Pagi, ${name}!` : "Selamat Pagi!"),
+      },
+      afternoon: {
+        base: "Selamat Siang",
+        full: (name?: string) => (name ? `Selamat Siang, ${name}!` : "Selamat Siang!"),
+      },
+      evening: {
+        base: "Selamat Sore",
+        full: (name?: string) => (name ? `Selamat Sore, ${name}!` : "Selamat Sore!"),
+      },
+      night: {
+        base: "Selamat Malam",
+        full: (name?: string) => (name ? `Selamat Malam, ${name}!` : "Selamat Malam!"),
+      },
+    },
     greeting: "Halo!",
     greetingNamed: (name: string) => `Halo, ${name}!`,
     dailyTarget: "Target Harian",

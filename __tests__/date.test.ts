@@ -4,6 +4,7 @@ import {
   getYesterdayKey,
   getDaysAgoKey,
   parseDateKey,
+  getTimePeriod,
 } from "@/utils/date";
 
 describe("date utils", () => {
@@ -35,4 +36,38 @@ describe("date utils", () => {
     expect(dj.month()).toBe(8); // 0-indexed: Sept = 8
     expect(dj.date()).toBe(21);
   });
+
+  describe("getTimePeriod", () => {
+    const makeDate = (hours: number, minutes = 0) => {
+      const d = new Date(2026, 9, 6);
+      d.setHours(hours, minutes, 0, 0);
+      return d;
+    };
+
+    it("identifies morning between 04:00 and 10:59", () => {
+      expect(getTimePeriod(makeDate(4, 0))).toBe("morning");
+      expect(getTimePeriod(makeDate(7, 30))).toBe("morning");
+      expect(getTimePeriod(makeDate(10, 59))).toBe("morning");
+    });
+
+    it("identifies afternoon between 11:00 and 14:59", () => {
+      expect(getTimePeriod(makeDate(11, 0))).toBe("afternoon");
+      expect(getTimePeriod(makeDate(12, 15))).toBe("afternoon");
+      expect(getTimePeriod(makeDate(14, 59))).toBe("afternoon");
+    });
+
+    it("identifies evening between 15:00 and 17:59", () => {
+      expect(getTimePeriod(makeDate(15, 0))).toBe("evening");
+      expect(getTimePeriod(makeDate(16, 45))).toBe("evening");
+      expect(getTimePeriod(makeDate(17, 59))).toBe("evening");
+    });
+
+    it("identifies night between 18:00 and 03:59", () => {
+      expect(getTimePeriod(makeDate(18, 0))).toBe("night");
+      expect(getTimePeriod(makeDate(23, 59))).toBe("night");
+      expect(getTimePeriod(makeDate(0, 0))).toBe("night");
+      expect(getTimePeriod(makeDate(3, 59))).toBe("night");
+    });
+  });
 });
+

@@ -31,7 +31,7 @@ import {
   selectTodayProgress,
   selectStreak,
 } from "@/store/selectors";
-import { getTodayKey, formatTodayFull } from "@/utils/date";
+import { getTodayKey, formatTodayFull, getTimePeriod } from "@/utils/date";
 import type { ContainerType, WaterLog } from "@/types";
 import {
   Trash2,
@@ -42,6 +42,8 @@ import { BottleSmallIcon } from "@/components/icons/BottleSmallIcon";
 import { BottleMediumIcon } from "@/components/icons/BottleMediumIcon";
 import { TumblerIcon } from "@/components/icons/TumblerIcon";
 import { CustomIcon } from "@/components/icons/CustomIcon";
+import { TimeOfDayIcon } from "@/components/icons/TimeOfDayIcon";
+import { GradientText } from "@/components/GradientText";
 import { VasoMascot } from "@/components/mascot/VasoMascot";
 import type { VasoState } from "@/components/mascot/VasoMascot";
 
@@ -151,6 +153,17 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
 
   const borderColor = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)";
 
+  const timePeriod = getTimePeriod();
+  const greetingInfo = strings.home.greetings[timePeriod];
+  const timeIconColor =
+    timePeriod === "night"
+      ? isDark
+        ? colors.accent[400]
+        : colors.accent[500]
+      : isDark
+        ? colors.primary[400]
+        : colors.primary[500];
+
   return (
     <View style={{ flex: 1, position: "relative" }}>
       <Screen
@@ -161,12 +174,34 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
         {/* Header Greeting & Streak Badge */}
         <View className="flex-row items-center justify-between mb-6">
           <View className="flex-1 mr-2">
-            <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
-              {profile?.name
-                ? strings.home.greetingNamed(profile.name)
-                : strings.home.greeting}
-            </Text>
-            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-0.5">
+            {/* Top row: Line-art TimeOfDayIcon + Greeting + Gradient Name */}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                flexWrap: "wrap",
+                columnGap: 8,
+                rowGap: 2,
+              }}
+            >
+              <TimeOfDayIcon
+                period={timePeriod}
+                size={22}
+                color={timeIconColor}
+                strokeWidth={1.6}
+              />
+              <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
+                {profile?.name ? `${greetingInfo.base},` : `${greetingInfo.base}!`}
+              </Text>
+              {profile?.name ? (
+                <GradientText
+                  text={`${profile.name}!`}
+                  fontSize={24}
+                  fontFamily="PlusJakartaSans_700Bold"
+                />
+              ) : null}
+            </View>
+            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
               {formatTodayFull()}
             </Text>
           </View>

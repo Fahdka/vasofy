@@ -80,3 +80,20 @@ export function formatDateLabel(dateKey: string, mode: "7d" | "30d"): string {
 export function formatHour(hour: number): string {
   return `${String(hour).padStart(2, "0")}:00`;
 }
+
+export type TimePeriod = "morning" | "afternoon" | "evening" | "night";
+
+/**
+ * Get time-of-day category based on hour (0-23):
+ * - 04:00–10:59: morning (Pagi)
+ * - 11:00–14:59: afternoon (Siang)
+ * - 15:00–17:59: evening (Sore)
+ * - 18:00–03:59: night (Malam)
+ */
+export function getTimePeriod(date: Date = new Date()): TimePeriod {
+  const hour = date.getHours();
+  if (hour >= 4 && hour < 11) return "morning";
+  if (hour >= 11 && hour < 15) return "afternoon";
+  if (hour >= 15 && hour < 18) return "evening";
+  return "night";
+}
