@@ -179,6 +179,10 @@ export function Modal({ visible, onClose, title, children }: ModalProps) {
       ),
   }));
 
+  if (!mounted) {
+    return null;
+  }
+
   return (
     <RNModal
       visible={mounted}

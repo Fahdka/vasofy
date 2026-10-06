@@ -24,7 +24,10 @@ interface CustomTabBarProps {
   onTabPress: (index: number) => void;
 }
 
-function CustomTabBar({ activeIndex, onTabPress }: CustomTabBarProps) {
+const CustomTabBar = React.memo(function CustomTabBar({
+  activeIndex,
+  onTabPress,
+}: CustomTabBarProps) {
   const { surface, border, textMuted } = useThemeColors();
   const insets = useSafeAreaInsets();
 
@@ -104,7 +107,7 @@ function CustomTabBar({ activeIndex, onTabPress }: CustomTabBarProps) {
       })}
     </View>
   );
-}
+});
 
 // ── Lazy Page Wrapper ────────────────────────────────────────────────
 // Tracks the max activeIndex seen so far to determine which pages
@@ -159,6 +162,12 @@ export function TabNavigator() {
     setActiveIndex(index);
   }, []);
 
+  const handlePageScrollStateChanged = useCallback((e: any) => {
+    if (e.nativeEvent.pageScrollState === "idle") {
+      isProgrammaticScroll.current = false;
+    }
+  }, []);
+
   return (
     <View style={{ flex: 1 }}>
       {/* Single shared background — rendered once behind PagerView */}
@@ -171,6 +180,7 @@ export function TabNavigator() {
           initialPage={0}
           overdrag={false}
           onPageSelected={handlePageSelected}
+          onPageScrollStateChanged={handlePageScrollStateChanged}
         >
           <View key="0" style={{ flex: 1 }}>
             <LazyPage index={0} activeIndex={activeIndex}>
