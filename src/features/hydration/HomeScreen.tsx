@@ -12,6 +12,7 @@ import dayjs from "dayjs";
 import { Screen } from "@/components/Screen";
 import { GlassFill } from "@/components/GlassFill";
 import { GlassCard } from "@/components/GlassCard";
+import { StreakPill } from "@/components/StreakPill";
 import { QuickAddCard } from "@/components/QuickAddCard";
 import { FabButton } from "@/components/FabButton";
 import { Snackbar } from "@/components/Snackbar";
@@ -205,26 +206,6 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
               {formatTodayFull()}
             </Text>
           </View>
-
-          {/* Streak Badge — simulated glass */}
-          <View
-            style={{
-              backgroundColor: isDark
-                ? "rgba(251,146,60,0.15)"
-                : "rgba(251,146,60,0.12)",
-              borderWidth: 1,
-              borderColor: isDark
-                ? "rgba(251,146,60,0.35)"
-                : "rgba(251,146,60,0.40)",
-              borderRadius: 99,
-              paddingHorizontal: 12,
-              paddingVertical: 6,
-            }}
-          >
-            <Text className="text-sm font-sans-bold text-orange-700 dark:text-orange-300">
-              {strings.home.streakBadge(streak.current)}
-            </Text>
-          </View>
         </View>
 
         {/* Hero Glass Card — Vaso mascot floats above GlassFill */}
@@ -233,6 +214,13 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
           useRealBlur={true}
           style={{ alignItems: "center", marginBottom: 24, paddingVertical: 24 }}
         >
+          {/* Streak Pill di pojok kanan atas kartu — elemen sekunder berdenyut lembut */}
+          <StreakPill
+            streak={streak.current}
+            isActive={isActive}
+            style={{ position: "absolute", top: 12, right: 14, zIndex: 10 }}
+          />
+
           {/* Vaso mascot — state driven by today's progress; animation paused when tab inactive */}
           <VasoMascot
             state={vasoState}
