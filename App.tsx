@@ -11,6 +11,7 @@ import {
 } from "@expo-google-fonts/plus-jakarta-sans";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
@@ -110,7 +111,7 @@ function AppInner() {
   );
 }
 
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+// ─── Root App ─────────────────────────────────────────────────────
 
 export default function App() {
   return (
