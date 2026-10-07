@@ -4,13 +4,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ScrollView,
   Switch,
   Platform,
   Linking,
   Animated,
   useColorScheme,
 } from "react-native";
+import { ScrollView as GHScrollView } from "react-native-gesture-handler";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTabBarHeight } from "@/hooks/useTabBarHeight";
@@ -657,7 +657,7 @@ export function SettingsScreen() {
                 </View>
 
                 {/* Horizontal Scrollable Chips with nestedScrollEnabled to prevent gesture conflicts with Tab swipe */}
-                <ScrollView
+                <GHScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   nestedScrollEnabled={true}
@@ -698,7 +698,7 @@ export function SettingsScreen() {
                       </Text>
                     </View>
                   ))}
-                </ScrollView>
+                </GHScrollView>
               </View>
             )}
           </View>
