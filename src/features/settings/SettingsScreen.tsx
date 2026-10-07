@@ -4,6 +4,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  ScrollView,
   Switch,
   Platform,
   Linking,
@@ -19,6 +20,7 @@ import { GlassCard } from "@/components/GlassCard";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
 import { SegmentedControl } from "@/components/SegmentedControl";
+import { ActivityLevelIcon } from "@/components/icons/activity/ActivityLevelIcon";
 import { strings } from "@/constants/strings";
 import {
   WEIGHT_MIN,
@@ -39,11 +41,11 @@ import { formatHour } from "@/utils/date";
 import {
   User,
   Bell,
+  Clock,
   Info,
   ChevronRight,
   Palette,
   Bug,
-  CheckCircle2,
   AlertTriangle,
   ExternalLink,
 } from "lucide-react-native";
@@ -55,7 +57,7 @@ import { useThemeColors, colors } from "@/constants/theme";
 export function SettingsScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { text } = useThemeColors();
+  const { text, textMuted } = useThemeColors();
   const primaryColor = colors.primary[500];
   const tabBarHeight = useTabBarHeight();
   const inExpoGo = isRunningInExpoGo();
@@ -297,47 +299,160 @@ export function SettingsScreen() {
           />
         </View>
 
-        {/* Activity selector */}
+        {/* Activity selector — Compact 3+2 Grid with Custom Line-Art Icons */}
         <View className="mb-4">
           <Text className="text-xs font-sans-semibold text-textMuted dark:text-textMuted-dark mb-2">
             {strings.settings.activityLabel}
           </Text>
-          <View className="gap-1.5">
-            {[
-              { key: "sedentary", label: strings.onboarding.sedentary },
-              { key: "light", label: strings.onboarding.light },
-              { key: "moderate", label: strings.onboarding.moderate },
-              { key: "active", label: strings.onboarding.active },
-              { key: "veryActive", label: strings.onboarding.veryActive },
-            ].map((item) => {
-              const isActive = activity === item.key;
-              return (
-                <TouchableOpacity
-                  key={item.key}
-                  onPress={() => setActivity(item.key as ActivityLevel)}
-                  accessibilityLabel={item.label}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: isActive }}
-                  style={{ minHeight: 44 }}
-                  className={`flex-row items-center justify-between p-2.5 rounded-xl border ${
-                    isActive
-                      ? "bg-primary-100 dark:bg-primary-900 border-primary dark:border-primary-400"
-                      : "border-border dark:border-border-dark bg-surface dark:bg-surface-dark"
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-sans-semibold ${
-                      isActive
-                        ? "text-primary-700 dark:text-primary-200"
-                        : "text-textPrimary dark:text-textPrimary-dark"
-                    }`}
+          <View style={{ gap: 8 }}>
+            {/* Baris 1: 3 opsi (Sedentary, Light, Moderate) */}
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {(
+                [
+                  { key: "sedentary", label: strings.onboarding.sedentary },
+                  { key: "light", label: strings.onboarding.light },
+                  { key: "moderate", label: strings.onboarding.moderate },
+                ] as const
+              ).map((item) => {
+                const isSelected = activity === item.key;
+                const iconColor = isSelected ? primaryColor : textMuted;
+                return (
+                  <TouchableOpacity
+                    key={item.key}
+                    onPress={() => {
+                      setActivity(item.key);
+                      Haptics.selectionAsync();
+                    }}
+                    accessibilityLabel={item.label}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: isSelected }}
+                    style={{
+                      flex: 1,
+                      minHeight: 58,
+                      borderRadius: 14,
+                      borderWidth: isSelected ? 1.5 : 1,
+                      borderColor: isSelected
+                        ? primaryColor
+                        : isDark
+                        ? "rgba(255,255,255,0.12)"
+                        : "rgba(0,0,0,0.08)",
+                      backgroundColor: isSelected
+                        ? isDark
+                          ? "rgba(6,182,212,0.18)"
+                          : "rgba(6,182,212,0.10)"
+                        : isDark
+                        ? "rgba(30,41,59,0.50)"
+                        : "rgba(255,255,255,0.60)",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingVertical: 8,
+                      paddingHorizontal: 4,
+                      gap: 4,
+                    }}
                   >
-                    {item.label}
-                  </Text>
-                  {isActive && <CheckCircle2 size={16} color={primaryColor} />}
-                </TouchableOpacity>
-              );
-            })}
+                    <ActivityLevelIcon
+                      level={item.key}
+                      size={20}
+                      color={iconColor}
+                      strokeWidth={isSelected ? 1.8 : 1.5}
+                    />
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontSize: 11,
+                        fontFamily: isSelected
+                          ? "PlusJakartaSans_700Bold"
+                          : "PlusJakartaSans_500Medium",
+                        color: isSelected
+                          ? isDark
+                            ? "#67E8F9"
+                            : "#0E7490"
+                          : isDark
+                          ? "#CBD5E1"
+                          : "#475569",
+                        textAlign: "center",
+                      }}
+                    >
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Baris 2: 2 opsi (Active, Very Active) */}
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {(
+                [
+                  { key: "active", label: strings.onboarding.active },
+                  { key: "veryActive", label: strings.onboarding.veryActive },
+                ] as const
+              ).map((item) => {
+                const isSelected = activity === item.key;
+                const iconColor = isSelected ? primaryColor : textMuted;
+                return (
+                  <TouchableOpacity
+                    key={item.key}
+                    onPress={() => {
+                      setActivity(item.key);
+                      Haptics.selectionAsync();
+                    }}
+                    accessibilityLabel={item.label}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: isSelected }}
+                    style={{
+                      flex: 1,
+                      minHeight: 56,
+                      borderRadius: 14,
+                      borderWidth: isSelected ? 1.5 : 1,
+                      borderColor: isSelected
+                        ? primaryColor
+                        : isDark
+                        ? "rgba(255,255,255,0.12)"
+                        : "rgba(0,0,0,0.08)",
+                      backgroundColor: isSelected
+                        ? isDark
+                          ? "rgba(6,182,212,0.18)"
+                          : "rgba(6,182,212,0.10)"
+                        : isDark
+                        ? "rgba(30,41,59,0.50)"
+                        : "rgba(255,255,255,0.60)",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingVertical: 8,
+                      paddingHorizontal: 8,
+                      gap: 4,
+                    }}
+                  >
+                    <ActivityLevelIcon
+                      level={item.key}
+                      size={20}
+                      color={iconColor}
+                      strokeWidth={isSelected ? 1.8 : 1.5}
+                    />
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontSize: 11,
+                        fontFamily: isSelected
+                          ? "PlusJakartaSans_700Bold"
+                          : "PlusJakartaSans_500Medium",
+                        color: isSelected
+                          ? isDark
+                            ? "#67E8F9"
+                            : "#0E7490"
+                          : isDark
+                          ? "#CBD5E1"
+                          : "#475569",
+                        textAlign: "center",
+                      }}
+                    >
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
         </View>
 
@@ -495,46 +610,95 @@ export function SettingsScreen() {
               />
             </View>
 
-            {/* Slots Preview */}
+            {/* Slots Preview — Horizontal Scrollable Chip Row */}
             {isReminderRangeValid && slots.length > 0 && (
               <View
                 style={{
                   backgroundColor: isDark
-                    ? "rgba(30,58,138,0.35)"   // deep blue-950 style, always solid readable bg
-                    : "rgba(239,246,255,1.0)",  // blue-50 fully opaque light
-                  borderRadius: 12,
+                    ? "rgba(30,58,138,0.25)"
+                    : "rgba(239,246,255,0.85)",
+                  borderRadius: 14,
                   borderWidth: 1,
                   borderColor: isDark
-                    ? "rgba(59,130,246,0.35)"
-                    : "rgba(59,130,246,0.30)",
-                  padding: 12,
+                    ? "rgba(59,130,246,0.30)"
+                    : "rgba(59,130,246,0.25)",
+                  paddingVertical: 10,
+                  paddingHorizontal: 12,
                 }}
               >
-                {/* Scrim label — solid text, high contrast */}
-                <Text
+                <View
                   style={{
-                    fontSize: 11,
-                    fontWeight: "700",
-                    color: isDark ? "#93c5fd" : "#1d4ed8", // blue-300 dark / blue-700 light
-                    marginBottom: 6,
-                    letterSpacing: 0.3,
-                    textTransform: "uppercase",
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 8,
                   }}
                 >
-                  {strings.settings.reminderPreview}
-                </Text>
-                {/* Reminder time text — solid bg underneath, always readable */}
-                <Text
-                  style={{
-                    fontSize: 13,
-                    fontFamily: "monospace",
-                    fontWeight: "600",
-                    color: isDark ? "#e2e8f0" : "#1e293b", // slate-200 dark / slate-800 light
-                    lineHeight: 20,
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: "700",
+                      color: isDark ? "#93c5fd" : "#1d4ed8",
+                      letterSpacing: 0.4,
+                      textTransform: "uppercase",
+                    }}
+                  >
+                    {strings.settings.reminderPreview}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontFamily: "PlusJakartaSans_600SemiBold",
+                      color: isDark ? "#94A3B8" : "#64748B",
+                    }}
+                  >
+                    {slots.length} waktu
+                  </Text>
+                </View>
+
+                {/* Horizontal Scrollable Chips with nestedScrollEnabled to prevent gesture conflicts with Tab swipe */}
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  nestedScrollEnabled={true}
+                  contentContainerStyle={{
+                    flexDirection: "row",
+                    gap: 6,
+                    paddingVertical: 2,
                   }}
                 >
-                  {slots.map((s) => formatHour(s.hour)).join("  ·  ")}
-                </Text>
+                  {slots.map((s) => (
+                    <View
+                      key={s.hour}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        backgroundColor: isDark
+                          ? "rgba(15,23,42,0.60)"
+                          : "rgba(255,255,255,0.90)",
+                        borderWidth: 1,
+                        borderColor: isDark
+                          ? "rgba(59,130,246,0.35)"
+                          : "rgba(59,130,246,0.30)",
+                        borderRadius: 8,
+                        paddingHorizontal: 8,
+                        paddingVertical: 4.5,
+                        gap: 4.5,
+                      }}
+                    >
+                      <Clock size={11} color={primaryColor} strokeWidth={2} />
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontFamily: "PlusJakartaSans_600SemiBold",
+                          color: isDark ? "#e2e8f0" : "#1e293b",
+                        }}
+                      >
+                        {formatHour(s.hour)}
+                      </Text>
+                    </View>
+                  ))}
+                </ScrollView>
               </View>
             )}
           </View>
