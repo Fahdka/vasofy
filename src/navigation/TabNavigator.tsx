@@ -1,5 +1,5 @@
 import React, { useRef, useCallback, useState, useEffect } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, InteractionManager } from "react-native";
 import PagerView from "react-native-pager-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HomeScreen } from "@/features/hydration/HomeScreen";
@@ -109,64 +109,44 @@ const CustomTabBar = React.memo(function CustomTabBar({
   );
 });
 
-// ── Lazy Page Wrapper ────────────────────────────────────────────────
-// Tracks the max activeIndex seen so far to determine which pages
-// are "adjacent" (within 1 step) and should be rendered.
-// Uses useMemo instead of setState-in-effect to avoid cascading renders.
-/* eslint-disable react-hooks/set-state-in-effect */
-function LazyPage({
-  index,
-  activeIndex,
-  children,
-}: {
-  index: number;
-  activeIndex: number;
-  children: React.ReactNode;
-}) {
-  const [shouldRender, setShouldRender] = useState(
-    index === 0 || Math.abs(activeIndex - index) <= 1
-  );
-
-  useEffect(() => {
-    if (!shouldRender && Math.abs(activeIndex - index) <= 1) {
-      setShouldRender(true);
-    }
-  }, [activeIndex, index, shouldRender]);
-
-  if (!shouldRender) {
-    return <View style={{ flex: 1 }} />;
-  }
-
-  return <View style={{ flex: 1 }}>{children}</View>;
-}
+// ── Memoized Tab Screens ─────────────────────────────────────────────
+// Prevents inactive screens from re-rendering when activeIndex changes.
+const MemoizedHomeScreen = React.memo(HomeScreen);
+const MemoizedStatisticsScreen = React.memo(StatisticsScreen);
+const MemoizedSettingsScreen = React.memo(SettingsScreen);
 
 // ── Main Standalone Tab Navigator ───────────────────────────────────
 export function TabNavigator() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hasPreMounted, setHasPreMounted] = useState(false);
+  const activeIndexRef = useRef(0);
   const pagerRef = useRef<PagerView>(null);
-  const isProgrammaticScroll = useRef(false);
+
+  // Pre-mount remaining tabs after initial frame/interactions complete
+  // so startup time only renders HomeScreen while subsequent tab taps are 0ms instant.
+  useEffect(() => {
+    const task = InteractionManager.runAfterInteractions(() => {
+      setHasPreMounted(true);
+    });
+    return () => task.cancel();
+  }, []);
 
   const handleTabPress = useCallback((index: number) => {
-    if (index === activeIndex) return;
-    isProgrammaticScroll.current = true;
-    pagerRef.current?.setPage(index);
+    if (index === activeIndexRef.current) return;
+    activeIndexRef.current = index;
     setActiveIndex(index);
-    setTimeout(() => {
-      isProgrammaticScroll.current = false;
-    }, 400);
-  }, [activeIndex]);
-
-  const handlePageSelected = useCallback((e: any) => {
-    if (isProgrammaticScroll.current) return;
-    const index = e.nativeEvent.position as number;
-    setActiveIndex(index);
+    pagerRef.current?.setPageWithoutAnimation(index);
   }, []);
 
-  const handlePageScrollStateChanged = useCallback((e: any) => {
-    if (e.nativeEvent.pageScrollState === "idle") {
-      isProgrammaticScroll.current = false;
-    }
-  }, []);
+  const handlePageSelected = useCallback(
+    (e: { nativeEvent: { position: number } }) => {
+      const index = e.nativeEvent.position;
+      if (index === activeIndexRef.current) return;
+      activeIndexRef.current = index;
+      setActiveIndex(index);
+    },
+    []
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -180,22 +160,23 @@ export function TabNavigator() {
           initialPage={0}
           overdrag={false}
           onPageSelected={handlePageSelected}
-          onPageScrollStateChanged={handlePageScrollStateChanged}
         >
           <View key="0" style={{ flex: 1 }}>
-            <LazyPage index={0} activeIndex={activeIndex}>
-              <HomeScreen isActive={activeIndex === 0} />
-            </LazyPage>
+            <MemoizedHomeScreen isActive={activeIndex === 0} />
           </View>
           <View key="1" style={{ flex: 1 }}>
-            <LazyPage index={1} activeIndex={activeIndex}>
-              <StatisticsScreen />
-            </LazyPage>
+            {hasPreMounted || activeIndex === 1 ? (
+              <MemoizedStatisticsScreen />
+            ) : (
+              <View style={{ flex: 1 }} />
+            )}
           </View>
           <View key="2" style={{ flex: 1 }}>
-            <LazyPage index={2} activeIndex={activeIndex}>
-              <SettingsScreen />
-            </LazyPage>
+            {hasPreMounted || activeIndex === 2 ? (
+              <MemoizedSettingsScreen />
+            ) : (
+              <View style={{ flex: 1 }} />
+            )}
           </View>
         </PagerView>
       </View>
