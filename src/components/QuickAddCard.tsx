@@ -64,8 +64,8 @@ export function QuickAddCard({ label, ml, onPress, containerType }: QuickAddCard
     transform: [{ scale: scale.value }],
   }));
 
-  const bg = isDark ? "rgba(30,41,59,0.70)" : "rgba(255,255,255,0.72)";
-  const borderColor = isDark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.70)";
+  const bg = isDark ? "#1E293B" : "#FFFFFF";
+  const borderColor = isDark ? "#334155" : "#E2E8F0";
   const iconBg = isDark ? "rgba(6,182,212,0.15)" : "rgba(6,182,212,0.10)";
 
   return (
@@ -88,11 +88,6 @@ export function QuickAddCard({ label, ml, onPress, containerType }: QuickAddCard
           padding: 16,
           alignItems: "center",
           width: "100%",
-          shadowColor: isDark ? "rgba(99,102,241,0.3)" : "rgba(6,182,212,0.2)",
-          shadowOffset: { width: 0, height: 4 },
-          shadowRadius: 10,
-          shadowOpacity: 0.8,
-          elevation: 6,
         },
       ]}
     >

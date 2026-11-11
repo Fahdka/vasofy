@@ -217,7 +217,7 @@ export function GlassFill({
 
       {/* Center Text Badge Overlay (High Contrast & Legibility) */}
       <View className="absolute items-center justify-center pointer-events-none">
-        <View className="bg-surface/90 dark:bg-surface-dark/95 border border-border/50 dark:border-border-dark/50 px-5 py-2.5 rounded-2xl shadow-card items-center">
+        <View className="bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-5 py-2.5 rounded-2xl items-center">
           <Text className="text-3xl font-sans-bold text-textPrimary dark:text-textPrimary-dark">
             {Math.round(clampedPercent)}%
           </Text>
