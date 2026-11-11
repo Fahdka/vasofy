@@ -14,7 +14,7 @@ interface CardProps {
 
 export function Card({ children, className: _className, style }: CardProps) {
   return (
-    <GlassCard variant="default" useRealBlur={false} style={style}>
+    <GlassCard variant="default" style={style}>
       {children}
     </GlassCard>
   );

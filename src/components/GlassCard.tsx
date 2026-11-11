@@ -1,24 +1,18 @@
 /**
- * GlassCard — Premium glassmorphism card component.
+ * GlassCard — Clean solid surface card component.
  *
- * Two technical variants:
- * - useRealBlur={true}: Uses BlurView (real blur) — ONLY for hero/fixed elements (max 1-2 per screen).
- * - useRealBlur={false} (default): Simulated glass (semi-transparent + border + shadow) — for all repeated/list items.
- *
- * Three visual intensity variants:
- * - elevated: Strongest glass effect; for GlassFill hero card, Streak hero card.
- * - default: Standard glass card.
- * - subtle: Light glass; for secondary/nested cards.
+ * Three visual hierarchy variants:
+ * - elevated: Hero card (e.g. GlassFill hero card, Streak hero card).
+ * - default: Standard content card.
+ * - subtle: Secondary/nested card.
  *
  * ANDROID SHADOW / OVERFLOW NOTE:
  * On Android, `overflow: "hidden"` suppresses `elevation` (the shadow will not render).
- * Fix: outer wrapper uses `overflow: "visible"` so elevation renders; the inner glass
- * layer (BlurView or simulated bg View) uses `overflow: "hidden"` to clip content.
- * This two-layer pattern is the standard RN Android fix.
+ * Fix: outer wrapper uses `overflow: "visible"` so elevation renders; the inner
+ * layer uses `overflow: "hidden"` to clip content to rounded corners.
  */
 import React, { type ReactNode } from "react";
 import { View, TouchableOpacity, type ViewStyle, useColorScheme } from "react-native";
-import { BlurView } from "expo-blur";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -30,53 +24,42 @@ type GlassCardVariant = "elevated" | "default" | "subtle";
 interface GlassCardProps {
   children: ReactNode;
   variant?: GlassCardVariant;
-  /** Only use for hero/non-repeated elements. Android performance concern. */
-  useRealBlur?: boolean;
   /** Provide onPress to enable scale press animation */
   onPress?: () => void;
   className?: string;
   style?: ViewStyle;
 }
 
-// Blur intensity per variant
-const blurIntensity: Record<GlassCardVariant, number> = {
-  elevated: 60,
-  default: 40,
-  subtle: 20,
+// Solid card surface per variant per mode
+const surfaceBgDark: Record<GlassCardVariant, string> = {
+  elevated: "#1E293B",
+  default: "#1E293B",
+  subtle: "#162032",
+};
+const surfaceBgLight: Record<GlassCardVariant, string> = {
+  elevated: "#FFFFFF",
+  default: "#FFFFFF",
+  subtle: "#F8FAFC",
 };
 
-// Simulated glass background (no BlurView) per variant per mode
-const simulatedBgDark: Record<GlassCardVariant, string> = {
-  elevated: "rgba(30,41,59,0.82)",
-  default: "rgba(30,41,59,0.70)",
-  subtle: "rgba(30,41,59,0.50)",
-};
-const simulatedBgLight: Record<GlassCardVariant, string> = {
-  elevated: "rgba(255,255,255,0.82)",
-  default: "rgba(255,255,255,0.70)",
-  subtle: "rgba(255,255,255,0.52)",
-};
+// Subtle border color per mode
+const borderColorDark = "#334155";
+const borderColorLight = "#E2E8F0";
 
-// Border color per mode (top-left directional light rim highlight)
-const rimColorDark = "rgba(255,255,255,0.16)";
-const rimColorLight = "rgba(255,255,255,0.70)";
-
-// Ambient glow shadow color
-const shadowColorDark = "rgba(99,102,241,0.28)";
-const shadowColorLight = "rgba(6,182,212,0.22)";
+// Neutral soft elevation shadow
+const shadowColorNeutral = "#0F172A";
 
 const shadowByVariant: Record<
   GlassCardVariant,
   { shadowRadius: number; elevation: number; shadowOpacity: number }
 > = {
-  elevated: { shadowRadius: 24, elevation: 14, shadowOpacity: 1 },
-  default: { shadowRadius: 14, elevation: 8, shadowOpacity: 0.85 },
-  subtle: { shadowRadius: 8, elevation: 4, shadowOpacity: 0.6 },
+  elevated: { shadowRadius: 12, elevation: 3, shadowOpacity: 0.06 },
+  default: { shadowRadius: 8, elevation: 2, shadowOpacity: 0.04 },
+  subtle: { shadowRadius: 4, elevation: 1, shadowOpacity: 0.02 },
 };
 
-/** Intentionally varied corner radii per hierarcy level — deliberate asymmetry breaks uniform AI look. */
 const radiusByVariant: Record<GlassCardVariant, number> = {
-  elevated: 28,
+  elevated: 24,
   default: 20,
   subtle: 16,
 };
@@ -84,7 +67,6 @@ const radiusByVariant: Record<GlassCardVariant, number> = {
 export function GlassCard({
   children,
   variant = "default",
-  useRealBlur = false,
   onPress,
   className: _className,
   style,
@@ -106,9 +88,8 @@ export function GlassCard({
     transform: [{ scale: scale.value }],
   }));
 
-  const bg = isDark ? simulatedBgDark[variant] : simulatedBgLight[variant];
-  const rimColor = isDark ? rimColorDark : rimColorLight;
-  const shadowColor = isDark ? shadowColorDark : shadowColorLight;
+  const bg = isDark ? surfaceBgDark[variant] : surfaceBgLight[variant];
+  const borderColor = isDark ? borderColorDark : borderColorLight;
   const { shadowRadius, elevation, shadowOpacity } = shadowByVariant[variant];
   const radius = radiusByVariant[variant];
 
@@ -116,32 +97,25 @@ export function GlassCard({
   const outerStyle: ViewStyle = {
     borderRadius: radius,
     overflow: "visible",
-    shadowColor,
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: shadowColorNeutral,
+    shadowOffset: { width: 0, height: 2 },
     shadowRadius,
-    shadowOpacity,
+    shadowOpacity: isDark ? shadowOpacity * 3 : shadowOpacity,
     elevation,
     ...style,
   };
 
-  // Inner clip layer: overflow:"hidden" clips bg/BlurView to rounded corners
+  // Inner clip layer: overflow:"hidden" clips bg to rounded corners
   const innerClipStyle: ViewStyle = {
     borderRadius: radius,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: rimColor,
+    borderColor,
+    backgroundColor: bg,
   };
 
-  const glassContent = useRealBlur ? (
-    <BlurView
-      intensity={blurIntensity[variant]}
-      tint={isDark ? "dark" : "light"}
-      style={innerClipStyle}
-    >
-      <View style={{ padding: 16 }}>{children}</View>
-    </BlurView>
-  ) : (
-    <View style={[innerClipStyle, { backgroundColor: bg }]}>
+  const cardContent = (
+    <View style={innerClipStyle}>
       <View style={{ padding: 16 }}>{children}</View>
     </View>
   );
@@ -156,11 +130,11 @@ export function GlassCard({
           onPressOut={handlePressOut}
           style={{ borderRadius: radius, overflow: "hidden" }}
         >
-          {glassContent}
+          {cardContent}
         </TouchableOpacity>
       </Animated.View>
     );
   }
 
-  return <View style={outerStyle}>{glassContent}</View>;
+  return <View style={outerStyle}>{cardContent}</View>;
 }

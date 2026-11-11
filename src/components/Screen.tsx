@@ -29,7 +29,7 @@ export function Screen({
 
   if (scrollable) {
     return (
-      <View className={`flex-1 ${className}`} style={style}>
+      <View className={`flex-1 bg-background dark:bg-background-dark ${className}`} style={style}>
         <ScrollView
           className="flex-1"
           contentContainerStyle={[
@@ -58,7 +58,7 @@ export function Screen({
 
   return (
     <View
-      className={`flex-1 px-4 ${className}`}
+      className={`flex-1 px-4 bg-background dark:bg-background-dark ${className}`}
       style={[containerStyle, style]}
     >
       <View style={{ flex: 1 }}>{children}</View>

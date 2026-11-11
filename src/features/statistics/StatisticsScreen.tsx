@@ -90,8 +90,8 @@ export function StatisticsScreen() {
         />
       </View>
 
-      {/* Chart Card — simulated glass (chart is complex enough, no extra blur) */}
-      <GlassCard variant="default" useRealBlur={false} style={{ marginBottom: 16 }}>
+      {/* Chart Card */}
+      <GlassCard variant="default" style={{ marginBottom: 16 }}>
         <Text className="text-base font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
           {mode === "7d"
             ? strings.statistics.weeklyAvg
@@ -102,15 +102,13 @@ export function StatisticsScreen() {
 
       {/* ── BENTO GRID ── */}
 
-      {/* Row 1: Streak Hero — full width, taller, real blur (it's the hero/fixed element) */}
+      {/* Row 1: Streak Hero — full width, taller */}
       <GlassCard
         variant="elevated"
-        useRealBlur={true}
         style={{ marginBottom: 12 }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <View style={{ flex: 1 }}>
-            {/* Scrim label for contrast — always readable regardless of blur backdrop */}
             <View
               style={{
                 backgroundColor: isDark
@@ -136,30 +134,16 @@ export function StatisticsScreen() {
               </Text>
             </View>
 
-            {/* Scrim behind the large streak number for guaranteed contrast on BlurView */}
-            <View
+            <Text
               style={{
-                backgroundColor: isDark
-                  ? "rgba(15,23,42,0.40)"
-                  : "rgba(255,255,255,0.55)",
-                borderRadius: 12,
-                paddingHorizontal: 10,
-                paddingVertical: 4,
-                alignSelf: "flex-start",
-                marginBottom: 4,
+                fontSize: 52,
+                fontWeight: "800",
+                color: isDark ? "#fdba74" : "#c2410c",
+                lineHeight: 58,
               }}
             >
-              <Text
-                style={{
-                  fontSize: 52,
-                  fontWeight: "800",
-                  color: isDark ? "#fdba74" : "#c2410c",
-                  lineHeight: 58,
-                }}
-              >
-                {streak.current}
-              </Text>
-            </View>
+              {streak.current}
+            </Text>
 
             <Text
               style={{
@@ -203,7 +187,7 @@ export function StatisticsScreen() {
       {/* Row 2: Average + Monthly — two medium bento items */}
       <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
         {/* Daily Average — slightly wider */}
-        <GlassCard variant="default" useRealBlur={false} style={{ flex: 6 }}>
+        <GlassCard variant="default" style={{ flex: 6 }}>
           <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mb-1">
             Rata-rata Harian ({mode === "7d" ? "7hr" : "30hr"})
           </Text>
@@ -219,7 +203,7 @@ export function StatisticsScreen() {
         </GlassCard>
 
         {/* Monthly Target */}
-        <GlassCard variant="default" useRealBlur={false} style={{ flex: 5 }}>
+        <GlassCard variant="default" style={{ flex: 5 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
               {strings.statistics.thisMonth}
@@ -239,7 +223,7 @@ export function StatisticsScreen() {
       </View>
 
       {/* Row 3: Best Day — compact, single row */}
-      <GlassCard variant="subtle" useRealBlur={false} style={{ marginBottom: 20 }}>
+      <GlassCard variant="subtle" style={{ marginBottom: 20 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <View
@@ -301,7 +285,6 @@ export function StatisticsScreen() {
                   <View key={badgeId} style={{ flex: 1 }}>
                     <GlassCard
                       variant={isUnlocked ? "default" : "subtle"}
-                      useRealBlur={false}
                       style={{ flex: 1 }}
                     >
                       <View

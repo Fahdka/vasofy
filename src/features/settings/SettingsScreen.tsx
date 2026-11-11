@@ -214,7 +214,7 @@ export function SettingsScreen() {
       </Text>
 
       {/* SECTION 0: APPEARANCE & THEME */}
-      <GlassCard variant="default" useRealBlur={false} style={{ marginBottom: 40 }}>
+      <GlassCard variant="default" style={{ marginBottom: 40 }}>
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
           <View
             style={{
@@ -247,7 +247,7 @@ export function SettingsScreen() {
       </GlassCard>
 
       {/* SECTION 1: PROFILE & TARGET RECALCULATION */}
-      <GlassCard variant="subtle" useRealBlur={false} style={{ marginBottom: 40 }}>
+      <GlassCard variant="subtle" style={{ marginBottom: 40 }}>
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
           <View
             style={{
@@ -467,7 +467,7 @@ export function SettingsScreen() {
       </GlassCard>
 
       {/* SECTION 2: REMINDERS */}
-      <GlassCard variant="default" useRealBlur={false} style={{ marginBottom: 40 }}>
+      <GlassCard variant="default" style={{ marginBottom: 40 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
           <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
             <View
@@ -730,7 +730,7 @@ export function SettingsScreen() {
       </GlassCard>
 
       {/* SECTION 3: ABOUT & DISCLAIMER */}
-      <GlassCard variant="subtle" useRealBlur={false} style={{ marginBottom: 40 }}>
+      <GlassCard variant="subtle" style={{ marginBottom: 40 }}>
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
           <View
             style={{
@@ -768,7 +768,7 @@ export function SettingsScreen() {
 
       {/* SECTION 4: DEV ONLY TOOLS */}
       {__DEV__ && (
-        <GlassCard variant="default" useRealBlur={false} style={{ marginBottom: 40 }}>
+        <GlassCard variant="default" style={{ marginBottom: 40 }}>
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
             <View
               style={{

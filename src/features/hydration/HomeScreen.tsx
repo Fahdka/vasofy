@@ -211,7 +211,6 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
         {/* Hero Glass Card — Vaso mascot floats above GlassFill */}
         <GlassCard
           variant="elevated"
-          useRealBlur={true}
           style={{ alignItems: "center", marginBottom: 24, paddingVertical: 24 }}
         >
           {/* Streak Pill di pojok kanan atas kartu — elemen sekunder berdenyut lembut */}
@@ -253,7 +252,7 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
           </Text>
 
           {todayProgress.logs.length === 0 ? (
-            <GlassCard variant="subtle" useRealBlur={false}>
+            <GlassCard variant="subtle">
               {/* Omit actionLabel/onAction here so FabButton is the sole '+' trigger on HomeScreen */}
               <EmptyState
                 icon={
@@ -269,7 +268,7 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
               />
             </GlassCard>
           ) : (
-            <GlassCard variant="subtle" useRealBlur={false}>
+            <GlassCard variant="subtle">
               {todayProgress.logs
                 .slice()
                 .reverse()

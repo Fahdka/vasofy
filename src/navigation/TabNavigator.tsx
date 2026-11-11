@@ -10,7 +10,6 @@ import { StatsTabIcon } from "@/components/icons/tabs/StatsTabIcon";
 import { SettingsTabIcon } from "@/components/icons/tabs/SettingsTabIcon";
 import { strings } from "@/constants/strings";
 import { useThemeColors } from "@/constants/theme";
-import { GradientMeshBackground } from "@/components/GradientMeshBackground";
 
 export type MainTabParamList = {
   Home: undefined;
@@ -117,6 +116,7 @@ const MemoizedSettingsScreen = React.memo(SettingsScreen);
 
 // ── Main Standalone Tab Navigator ───────────────────────────────────
 export function TabNavigator() {
+  const { background } = useThemeColors();
   const [activeIndex, setActiveIndex] = useState(0);
   const [hasPreMounted, setHasPreMounted] = useState(false);
   const activeIndexRef = useRef(0);
@@ -149,10 +149,7 @@ export function TabNavigator() {
   );
 
   return (
-    <View style={{ flex: 1 }}>
-      {/* Single shared background — rendered once behind PagerView */}
-      <GradientMeshBackground />
-
+    <View style={{ flex: 1, backgroundColor: background }}>
       <View style={{ flex: 1 }}>
         <PagerView
           ref={pagerRef}

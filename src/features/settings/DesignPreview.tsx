@@ -31,9 +31,9 @@ export function DesignPreviewScreen() {
       </Text>
 
       {/* Hero Glass Fill Section */}
-      <GlassCard variant="elevated" useRealBlur={true} style={{ alignItems: "center", paddingVertical: 24, marginBottom: 24 }}>
+      <GlassCard variant="elevated" style={{ alignItems: "center", paddingVertical: 24, marginBottom: 24 }}>
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark mb-4">
-          GlassFill Component (Elevated Real Blur)
+          GlassFill Component (Elevated Card)
         </Text>
         <GlassFill
           percentage={glassPercentage}
@@ -61,23 +61,23 @@ export function DesignPreviewScreen() {
         <Text className="text-lg font-sans-semibold text-textPrimary dark:text-textPrimary-dark">
           GlassCard Intensity Variants
         </Text>
-        <GlassCard variant="elevated" useRealBlur={false}>
+        <GlassCard variant="elevated">
           <Text className="text-sm font-sans-bold text-textPrimary dark:text-textPrimary-dark">
-            Elevated Variant (Simulated Glass)
+            Elevated Variant
           </Text>
           <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
-            Strongest glass opacity, top-left directional light rim, primary ambient shadow.
+            Strongest card elevation for hero elements.
           </Text>
         </GlassCard>
-        <GlassCard variant="default" useRealBlur={false}>
+        <GlassCard variant="default">
           <Text className="text-sm font-sans-bold text-textPrimary dark:text-textPrimary-dark">
             Default Variant
           </Text>
           <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
-            Standard glass card layout for main dashboard cards and charts.
+            Standard card layout for main dashboard cards and charts.
           </Text>
         </GlassCard>
-        <GlassCard variant="subtle" useRealBlur={false}>
+        <GlassCard variant="subtle">
           <Text className="text-sm font-sans-bold text-textPrimary dark:text-textPrimary-dark">
             Subtle Variant
           </Text>
