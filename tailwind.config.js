@@ -58,7 +58,7 @@ module.exports = {
           dark: "#F1F5F9",
         },
         textMuted: {
-          DEFAULT: "#64748B",
+          DEFAULT: "#475569",
           dark: "#94A3B8",
         },
         border: {
@@ -83,6 +83,16 @@ module.exports = {
         "sans-medium": ["PlusJakartaSans_500Medium"],
         "sans-semibold": ["PlusJakartaSans_600SemiBold"],
         "sans-bold": ["PlusJakartaSans_700Bold"],
+      },
+      fontSize: {
+        xs: ["13px", { lineHeight: "18px" }],
+        sm: ["14px", { lineHeight: "20px" }],
+        base: ["15px", { lineHeight: "22px" }],
+        lg: ["18px", { lineHeight: "24px" }],
+        xl: ["18px", { lineHeight: "24px" }],
+        "2xl": ["24px", { lineHeight: "32px" }],
+        "3xl": ["30px", { lineHeight: "38px" }],
+        "4xl": ["36px", { lineHeight: "44px" }],
       },
       borderRadius: {
         xs: "4px",

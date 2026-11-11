@@ -27,9 +27,9 @@ export function WaterBarChart({
     return null;
   }
 
-  const paddingBottom = 28;
+  const paddingBottom = 30;
   const paddingTop = 20;
-  const paddingLeft = 40;
+  const paddingLeft = 44;
   const paddingRight = 12;
 
   const chartHeight = height - paddingTop - paddingBottom;
@@ -69,7 +69,8 @@ export function WaterBarChart({
               <SvgText
                 x={paddingLeft - 6}
                 y={y + 4}
-                fontSize={10}
+                fontSize={13}
+                fontFamily="PlusJakartaSans_500Medium"
                 fill={textMuted}
                 textAnchor="end"
               >
@@ -126,7 +127,8 @@ export function WaterBarChart({
                 <SvgText
                   x={x + barWidth / 2}
                   y={height - 8}
-                  fontSize={mode === "7d" ? 11 : 9}
+                  fontSize={13}
+                  fontFamily="PlusJakartaSans_500Medium"
                   fill={textMuted}
                   textAnchor="middle"
                 >

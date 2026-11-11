@@ -117,7 +117,7 @@ export function DebugDataScreen() {
           {strings.debug.hydrationStore}
         </Text>
         <ScrollView style={{ maxHeight: 250 }} nestedScrollEnabled>
-          <Text className="font-mono text-xs text-textMuted dark:text-textMuted-dark">
+          <Text className="font-sans text-xs text-textMuted dark:text-textMuted-dark">
             {JSON.stringify(
               {
                 profile,
@@ -140,7 +140,7 @@ export function DebugDataScreen() {
           {strings.debug.reminderStore}
         </Text>
         <ScrollView style={{ maxHeight: 150 }} nestedScrollEnabled>
-          <Text className="font-mono text-xs text-textMuted dark:text-textMuted-dark">
+          <Text className="font-sans text-xs text-textMuted dark:text-textMuted-dark">
             {JSON.stringify(
               {
                 settings: reminderSettings,

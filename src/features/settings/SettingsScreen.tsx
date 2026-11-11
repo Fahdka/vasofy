@@ -359,7 +359,7 @@ export function SettingsScreen() {
                     <Text
                       numberOfLines={1}
                       style={{
-                        fontSize: 11,
+                        fontSize: 13,
                         fontFamily: isSelected
                           ? "PlusJakartaSans_700Bold"
                           : "PlusJakartaSans_500Medium",
@@ -433,7 +433,7 @@ export function SettingsScreen() {
                     <Text
                       numberOfLines={1}
                       style={{
-                        fontSize: 11,
+                        fontSize: 13,
                         fontFamily: isSelected
                           ? "PlusJakartaSans_700Bold"
                           : "PlusJakartaSans_500Medium",
@@ -636,8 +636,8 @@ export function SettingsScreen() {
                 >
                   <Text
                     style={{
-                      fontSize: 11,
-                      fontWeight: "700",
+                      fontSize: 13,
+                      fontFamily: "PlusJakartaSans_700Bold",
                       color: isDark ? "#93c5fd" : "#1d4ed8",
                       letterSpacing: 0.4,
                       textTransform: "uppercase",
@@ -647,9 +647,9 @@ export function SettingsScreen() {
                   </Text>
                   <Text
                     style={{
-                      fontSize: 11,
+                      fontSize: 13,
                       fontFamily: "PlusJakartaSans_600SemiBold",
-                      color: isDark ? "#94A3B8" : "#64748B",
+                      color: isDark ? "#94A3B8" : "#475569",
                     }}
                   >
                     {slots.length} waktu
@@ -686,10 +686,10 @@ export function SettingsScreen() {
                         gap: 4.5,
                       }}
                     >
-                      <Clock size={11} color={primaryColor} strokeWidth={2} />
+                      <Clock size={12} color={primaryColor} strokeWidth={2} />
                       <Text
                         style={{
-                          fontSize: 12,
+                          fontSize: 13,
                           fontFamily: "PlusJakartaSans_600SemiBold",
                           color: isDark ? "#e2e8f0" : "#1e293b",
                         }}
@@ -761,7 +761,7 @@ export function SettingsScreen() {
 
         <View className="h-px bg-border dark:bg-border-dark my-3" />
 
-        <Text className="text-[11px] font-sans text-textMuted dark:text-textMuted-dark leading-relaxed">
+        <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark leading-relaxed">
           {strings.settings.aboutDisclaimer}
         </Text>
       </GlassCard>

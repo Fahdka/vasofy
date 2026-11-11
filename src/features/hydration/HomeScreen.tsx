@@ -44,7 +44,6 @@ import { BottleMediumIcon } from "@/components/icons/BottleMediumIcon";
 import { TumblerIcon } from "@/components/icons/TumblerIcon";
 import { CustomIcon } from "@/components/icons/CustomIcon";
 import { TimeOfDayIcon } from "@/components/icons/TimeOfDayIcon";
-import { GradientText } from "@/components/GradientText";
 import { VasoMascot } from "@/components/mascot/VasoMascot";
 import type { VasoState } from "@/components/mascot/VasoMascot";
 
@@ -195,14 +194,12 @@ export function HomeScreen({ isActive = true }: { isActive?: boolean }) {
                 {profile?.name ? `${greetingInfo.base},` : `${greetingInfo.base}!`}
               </Text>
               {profile?.name ? (
-                <GradientText
-                  text={`${profile.name}!`}
-                  fontSize={24}
-                  fontFamily="PlusJakartaSans_700Bold"
-                />
+                <Text className="text-2xl font-sans-bold text-primary-600 dark:text-primary-400">
+                  {profile.name}!
+                </Text>
               ) : null}
             </View>
-            <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
+            <Text className="text-xs font-sans-medium text-textMuted dark:text-textMuted-dark mt-1">
               {formatTodayFull()}
             </Text>
           </View>

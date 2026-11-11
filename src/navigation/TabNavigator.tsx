@@ -94,7 +94,7 @@ const CustomTabBar = React.memo(function CustomTabBar({
             <Text
               style={{
                 fontFamily: "PlusJakartaSans_600SemiBold",
-                fontSize: 12,
+                fontSize: 13,
                 color,
                 marginTop: 2,
               }}

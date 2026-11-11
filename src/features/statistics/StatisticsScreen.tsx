@@ -123,11 +123,11 @@ export function StatisticsScreen() {
             >
               <Text
                 style={{
-                  fontSize: 10,
-                  fontWeight: "700",
+                  fontSize: 13,
+                  fontFamily: "PlusJakartaSans_700Bold",
                   color: isDark ? "#fb923c" : "#9a3412",
                   textTransform: "uppercase",
-                  letterSpacing: 0.8,
+                  letterSpacing: 0.6,
                 }}
               >
                 Streak aktif
@@ -136,10 +136,10 @@ export function StatisticsScreen() {
 
             <Text
               style={{
-                fontSize: 52,
-                fontWeight: "800",
+                fontSize: 44,
+                fontFamily: "PlusJakartaSans_700Bold",
                 color: isDark ? "#fdba74" : "#c2410c",
-                lineHeight: 58,
+                lineHeight: 50,
               }}
             >
               {streak.current}
@@ -147,9 +147,9 @@ export function StatisticsScreen() {
 
             <Text
               style={{
-                fontSize: 13,
-                fontWeight: "400",
-                color: isDark ? "rgba(203,213,225,0.85)" : "rgba(71,85,105,0.90)",
+                fontSize: 15,
+                fontFamily: "PlusJakartaSans_500Medium",
+                color: isDark ? "#E2E8F0" : "#334155",
                 marginTop: 2,
               }}
             >
@@ -157,9 +157,9 @@ export function StatisticsScreen() {
             </Text>
             <Text
               style={{
-                fontSize: 11,
-                fontWeight: "400",
-                color: isDark ? "rgba(148,163,184,0.80)" : "rgba(100,116,139,0.85)",
+                fontSize: 13,
+                fontFamily: "PlusJakartaSans_500Medium",
+                color: isDark ? "#94A3B8" : "#475569",
                 marginTop: 4,
               }}
             >
@@ -197,7 +197,7 @@ export function StatisticsScreen() {
           <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark">
             {strings.home.ml}
           </Text>
-          <Text className="text-[10px] font-sans text-textMuted dark:text-textMuted-dark mt-1">
+          <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
             {strings.statistics.avgNote}
           </Text>
         </GlassCard>
@@ -216,7 +216,7 @@ export function StatisticsScreen() {
               /{daysInMonth}
             </Text>
           </Text>
-          <Text className="text-[10px] font-sans text-textMuted dark:text-textMuted-dark mt-1">
+          <Text className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1">
             Hari target tercapai
           </Text>
         </GlassCard>
@@ -328,7 +328,7 @@ export function StatisticsScreen() {
                         {title}
                       </Text>
                       <Text
-                        className="text-[11px] font-sans text-textMuted dark:text-textMuted-dark mt-1"
+                        className="text-xs font-sans text-textMuted dark:text-textMuted-dark mt-1"
                         numberOfLines={3}
                         style={{ opacity: isUnlocked ? 1 : 0.45 }}
                       >

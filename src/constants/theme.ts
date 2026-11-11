@@ -41,7 +41,7 @@ export const colors = {
   surface: { light: "#FFFFFF", dark: "#1E293B" },
   background: { light: "#F8FAFC", dark: "#0F172A" },
   text: { light: "#0F172A", dark: "#F1F5F9" },
-  textMuted: { light: "#64748B", dark: "#94A3B8" },
+  textMuted: { light: "#475569", dark: "#94A3B8" },
   border: { light: "#E2E8F0", dark: "#334155" },
   success: "#10B981",
   warning: "#F59E0B",
@@ -81,16 +81,16 @@ export function useThemeColors() {
   };
 }
 
-/** Typography scale */
+/** Typography scale (24 / 18 / 15 / min 13) */
 export const typography = {
-  hero: { fontSize: 48, lineHeight: 56 },
-  h1: { fontSize: 28, lineHeight: 36 },
-  h2: { fontSize: 22, lineHeight: 28 },
+  hero: { fontSize: 44, lineHeight: 52 },
+  h1: { fontSize: 24, lineHeight: 32 },
+  h2: { fontSize: 24, lineHeight: 32 },
   h3: { fontSize: 18, lineHeight: 24 },
-  body: { fontSize: 16, lineHeight: 24 },
+  body: { fontSize: 15, lineHeight: 22 },
   bodySmall: { fontSize: 14, lineHeight: 20 },
-  caption: { fontSize: 12, lineHeight: 16 },
-  label: { fontSize: 11, lineHeight: 14 },
+  caption: { fontSize: 13, lineHeight: 18 },
+  label: { fontSize: 13, lineHeight: 18 },
 } as const;
 
 /** Spacing scale (matches tailwind config) */
