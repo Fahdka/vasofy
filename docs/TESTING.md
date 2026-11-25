@@ -110,7 +110,7 @@ Pengujian unit menggunakan **Jest** dan `jest-expo`. Waktu sistem pada pengujian
 ### Ringkasan Hasil Pengujian
 
 - **Total Test Suites:** 10
-- **Total Unit Tests:** 61
+- **Total Unit Tests:** 65
 - **Status:** PASS 100%
 
 ```bash
@@ -190,9 +190,10 @@ Berikut adalah checklist manual untuk memverifikasi fungsionalitas aplikasi di H
   - **Langkah Uji:** Aktifkan pengingat, atur jadwal terdekat (misal 2 menit lagi). Tutup aplikasi sepenuhnya dari Recent Apps (Force Stop / Swiped away).
   - **Ekspektasi Hasil:** Notifikasi tetap muncul tepat waktu di notification tray Android/iOS karena diproses oleh OS AlarmManager / NotificationCenter native.
 
-- [x] **Skenario 9: Interaksi Tap Notifikasi**
-  - **Langkah Uji:** Saat notifikasi Vasofy muncul di notification tray, ketuk/tap banner notifikasi tersebut.
+- [ ] **Skenario 9: Interaksi Tap Notifikasi** *(kemungkinan tidak lolos di v1.0.0)*
+  - **Langkah Uji:** Saat notifikasi Vasofy muncul di notification tray, ketuk/tap banner notifikasi tersebut saat terakhir membuka tab selain Beranda.
   - **Ekspektasi Hasil:** Aplikasi Vasofy terbuka secara otomatis dan mengarahkan pengguna langsung ke tab **Beranda** (Home Tab).
+  - **Catatan Diketahui:** Pada `App.tsx`, `navigationRef` yang dipakai di `addNotificationResponseListener` belum diteruskan ke `RootNavigator` / `NavigationContainer`. Akibatnya, mengetuk notifikasi akan membuka aplikasi (`singleTask`), tetapi **kemungkinan tidak lolos** untuk perpindahan otomatis ke tab Beranda jika sebelumnya berada di tab Statistik atau Pengaturan.
 
 ---
 
@@ -217,3 +218,37 @@ Berikut adalah checklist manual untuk memverifikasi fungsionalitas aplikasi di H
 - [x] Navigasi Bottom Tabs → Tab Bar tidak menutupi konten paling bawah (menggunakan inset padding safe area `useBottomTabBarHeight()`).
 - [x] Semua tombol ikon memiliki `accessibilityLabel` dan `accessibilityRole="button"`.
 - [x] Semua area sentuh interaktif memiliki tinggi minimal 44×44 dp.
+
+---
+
+## 📦 Checklist Uji Manual — Build Release APK (v1.0.0)
+
+Checklist ini khusus memverifikasi **build release standalone** (`app-release.apk`) tanpa Metro bundler dan tanpa `adb reverse`.
+
+### ✅ Sudah Diverifikasi Agent (via `adb`, `logcat`, & `screencap`)
+- [x] Build release (`npx expo run:android --variant release --no-bundler`) sukses dan terpasang di `SM_A155F` (`RR8X1015X4Y`) tanpa konflik tanda tangan.
+- [x] Verifikasi mandiri tanpa Metro (`port 8081` kosong) dan tanpa `adb reverse` (`adb reverse --list` kosong): aplikasi terbuka melalui `am start -n com.vasofy.app/.MainActivity`, proses berjalan (`PID 26995`), dan `logcat` bebas crash fatal maupun error koneksi Metro.
+- [x] Pengambilan screenshot layar **Pengaturan** bagian paling bawah (`screencap`) mengonfirmasi kartu **"Pengembang (DEV)"** tidak muncul di build release.
+
+### ⏳ Wajib Diuji Manual oleh Pengguna di HP
+> [!NOTE]
+> Ini adalah **pertama kalinya** notifikasi lokal diuji di build non-Expo Go secara mandiri. Pengujian notifikasi nyata membutuhkan waktu menunggu sesuai jadwal atau perubahan jam perangkat.
+
+1. **Pemisahan Fitur Developer**
+   - [ ] Buka tab **Pengaturan**, gulir hingga paling bawah, pastikan tidak ada menu **"Pengembang (DEV)"**, **Data Debug**, maupun **Pratinjau Desain**.
+2. **Alur Utama & UI Interaktif**
+   - [ ] **Onboarding** *(jika menguji pada instalasi bersih/reset)*: pengisian nama opsional, berat badan, jenis kelamin, tingkat aktivitas, dan kalkulasi target harian.
+   - [ ] **Beranda**: tambah air via preset cepat & input kustom, hapus log, ketuk **Urungkan** pada snackbar, modal selebrasi saat target tercapai.
+   - [ ] **Modal Swipe**: buka modal (misal Tambah Cepat / Kustom), tarik/swipe ke bawah untuk menutup modal dengan mulus.
+   - [ ] **Statistik**: ganti tampilan 7 Hari / 30 Hari, cek rata-rata, streak, hari terbaik, dan koleksi lencana.
+   - [ ] **Toggle Tema**: uji perubahan tema **Sistem / Terang / Gelap** di Pengaturan dan pastikan kontras teks tetap jelas.
+3. **Notifikasi Pengingat Nyata (Non-Expo Go)**
+   - [ ] **Izin Notifikasi**: uji permintaan izin `POST_NOTIFICATIONS` (terima & tolak → pastikan banner peringatan dan tombol *Buka Pengaturan* muncul saat ditolak).
+   - [ ] **Jadwal Tepat Waktu**: tunggu slot jadwal pengingat nyata tiba dan pastikan notifikasi Vasofy muncul di tray notifikasi.
+   - [ ] **Di Luar Rentang Jam**: pastikan tidak ada notifikasi yang berbunyi sebelum `Jam mulai` atau sesudah `Jam selesai`.
+   - [ ] **Berhenti Setelah Target Tercapai**: penuhi target harian 100%, lalu tunggu jam pengingat berikutnya di hari yang sama dan pastikan notifikasi tidak berbunyi lagi hingga hari berikutnya.
+   - [ ] **Tap Notifikasi *(kemungkinan tidak lolos)***: ketuk notifikasi saat berada di tab lain; aplikasi terbuka, namun perpindahan otomatis ke tab Beranda kemungkinan belum berjalan karena `navigationRef` di `App.tsx` belum dihubungkan ke `RootNavigator`.
+4. **Aset Visual Build Release**
+   - [ ] **Font**: `Plus Jakarta Sans` (Regular, Medium, SemiBold, Bold) tampil konsisten di seluruh layar (build release tidak memakai aset dev Metro).
+   - [ ] **Ikon Aplikasi & Notifikasi**: ikon launcher Vasofy di home screen/app drawer serta ikon monokrom notifikasi di status bar tampil benar.
+   - [ ] **Splash Screen**: layar splash (`#0F172A` dengan ikon Vasofy) tampil normal saat cold launch tanpa artefak atau kedipan.

@@ -132,6 +132,9 @@ Sejak perilisan **Expo SDK 53**, modul `expo-notifications` tidak lagi mendukung
 2. **Environment Guard (`environment.ts`):** Aplikasi memeriksa status `ExecutionEnvironment.StoreClient`. Jika berjalan di Expo Go, modul `expo-notifications` **TIDAK PERNAH dimuat**, sehingga terhindar dari *crash fatal* `[runtime not ready]`.
 3. **Penyimpanan Pengaturan Tetap Berfungsi:** Di Expo Go, pengguna tetap dapat mengatur jadwal pengingat, dan pengaturan tersimpan dengan aman di `reminderStore`. Tampilan banner biru informatif memberi tahu pengguna bahwa notifikasi berdering membutuhkan *Development Build* atau *Production APK*.
 
+### Keterbatasan yang Diketahui (v1.0.0)
+- **Tap Notifikasi & Perpindahan Tab:** Pada `App.tsx`, `navigationRef` yang digunakan di `addNotificationResponseListener` belum diteruskan ke `RootNavigator` / `NavigationContainer`. Mengetuk notifikasi akan membuka aplikasi (`launchMode="singleTask"`), tetapi tidak otomatis berpindah ke tab **Beranda** apabila sebelumnya pengguna berada di tab lain.
+
 ---
 
 ## 🛠️ Stack Teknologi
@@ -141,7 +144,7 @@ Sejak perilisan **Expo SDK 53**, modul `expo-notifications` tidak lagi mendukung
 - **Styling & UI:** NativeWind v4 (TailwindCSS 3.4), Reanimated v3, Lucide React Native Icons
 - **State Management & Persistensi:** Zustand 5.x + `@react-native-async-storage/async-storage`
 - **Date & Time Utilities:** Day.js + React Native Community DateTimePicker
-- **Pengujian:** Jest, `jest-expo` (10 Test Suites / 61 Unit Tests)
+- **Pengujian:** Jest, `jest-expo` (10 Test Suites / 65 Unit Tests)
 
 ---
 
@@ -175,6 +178,40 @@ npx expo export --platform android
 # 5. Audit Kesehatan Proyek Expo
 npx expo-doctor
 ```
+
+---
+
+## 📲 Instalasi APK (Android)
+
+Untuk memasang file `app-release.apk` secara langsung di perangkat Android (sideload di luar Google Play Store):
+
+1. Salin file APK ke perangkat Android, lalu ketuk file tersebut dari aplikasi **File Manager** (atau unduhan browser).
+2. **Aktifkan "Pasang aplikasi dari sumber tidak dikenal" (*Install unknown apps*):**
+   - Jika muncul prompt *"Demi keamanan, ponsel tidak diizinkan memasang aplikasi yang tidak dikenal dari sumber ini"*, pilih **Setelan / Settings** → aktifkan **Izinkan dari sumber ini** untuk File Manager / browser yang dipakai.
+3. **Peringatan Google Play Protect (Wajar untuk APK Non-Play Store):**
+   - Android / Google Play Protect biasanya menampilkan peringatan *"Aplikasi tidak dikenal"* atau meminta pemindaian tambahan sebelum memasang. Ini **normal** untuk APK yang didistribusikan secara mandiri di luar Google Play Store. Pilih **Tetap pasang / Install anyway** (atau tunggu pemindaian selesai).
+4. **Catatan Penandatanganan (Keystore):**
+   - Build release lokal ini masih ditandatangani dengan `debug.keystore` bawaan template untuk keperluan uji coba dan distribusi internal — **bukan** untuk publikasi di Google Play Store. Jika di masa mendatang Anda menginstal versi yang ditandatangani keystore produksi/Play Store, APK lama perlu di-uninstall terlebih dahulu.
+
+---
+
+## 📦 Cara Membuat Build Release (Android)
+
+### Prasyarat Lingkungan (Windows)
+- **JDK 17** (`JAVA_HOME` mengarah ke Temurin/OpenJDK 17).
+- **Android SDK** (`ANDROID_HOME` terkonfigurasi atau tertulis di `android/local.properties`) beserta **Ninja 1.13.2+** di CMake SDK.
+- **Windows Long Paths aktif** (`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1`) untuk menghindari kegagalan path panjang saat kompilasi C++/CMake.
+
+### Langkah Build
+1. Pastikan target ABI di `android/gradle.properties` sesuai kebutuhan (saat ini dikonfigurasi `reactNativeArchitectures=armeabi-v7a,arm64-v8a` untuk perangkat fisik Android 32-bit & 64-bit).
+2. Hubungkan perangkat Android dengan USB Debugging aktif (atau jalankan emulator), lalu jalankan:
+   ```bash
+   npx expo run:android --variant release --no-bundler
+   ```
+   *(Gunakan `npx expo run:android --variant release` jika ingin bundler tetap berjalan; untuk verifikasi build mandiri, pastikan Metro dimatikan dan tidak ada `adb reverse` aktif.)*
+3. Output APK berada di:
+   `android/app/build/outputs/apk/release/app-release.apk`
+4. **Penting untuk Rilis Play Store:** Sebelum merilis ke Play Store, ganti konfigurasi penandatanganan `buildTypes.release` di `android/app/build.gradle` dari `signingConfigs.debug` ke keystore release produksi milik Anda sendiri (atau gunakan EAS Build).
 
 ---
 

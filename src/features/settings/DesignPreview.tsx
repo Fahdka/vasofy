@@ -24,6 +24,10 @@ export function DesignPreviewScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
 
+  if (!__DEV__) {
+    return null;
+  }
+
   return (
     <Screen scrollable>
       <Text className="text-2xl font-sans-bold text-textPrimary dark:text-textPrimary-dark mb-6">
