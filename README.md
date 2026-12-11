@@ -20,12 +20,12 @@ Secara menyeluruh, **Vasofy** bermakna *"Menjadikan aktivitas minum air dari gel
 
 1. **Onboarding & Kalkulator Target Personalisasi**
    - Menghitung kebutuhan air harian (ml) secara otomatis berdasarkan berat badan, jenis kelamin, dan tingkat aktivitas harian.
-   - **Formula:** `(Berat × 35 ml) + Bonus Gender (Pria +250ml) + Bonus Aktivitas (Sedentary +0, Light +200, Moderate +400, Active +600, Very Active +800)`.
+   - **Formula:** `(Berat × 30 ml) + Bonus Gender (Pria +300 ml, Wanita +0 ml) + Bonus Aktivitas (Sedentary +0, Light +200, Moderate +400, Active +600, Very Active +800)`.
    - Hasil diklem dalam rentang aman **1.000 ml – 5.000 ml**.
 
 2. **Beranda & Pencatatan Hidrasi Real-time**
    - Ring visual progres hidrasi interaktif (*GlassFill*) dengan indikator persentase dan sisa kebutuhan harian.
-   - **5 Presets Wadah Cepat:** Gelas (200ml), Botol Kecil (250ml), Botol Sedang (300ml), Tumbler (500ml), dan Kustom ml.
+   - **5 Presets Wadah Cepat:** Gelas (`200 ml`), Botol Kecil (`330 ml`), Botol Sedang (`600 ml`), Tumbler (`1000 ml`), dan Kustom (`1–3000 ml`).
    - Riwayat log harian dengan kemampuan hapus (*undoable*) dan perhitungkan kembali secara instan.
    - Modals selebrasi saat target harian berhasil tercapai.
 
@@ -39,7 +39,7 @@ Secara menyeluruh, **Vasofy** bermakna *"Menjadikan aktivitas minum air dari gel
 4. **Statistik, Streak & Lencana Pencapaian (Badges)**
    - Grafik riwayat hidrasi harian, mingguan, dan bulanan berbasis `lucide-react-native` dan komponen visual kustom.
    - Perhitungan **Streak** (jumlah hari berturut-turut mencapai target) yang tahan perubahan zona waktu.
-   - **System Badges:** Pembukaan lencana penghargaan otomatis (misal: *First Glass*, *3-Day Streak*, *7-Day Streak*, *Hydration Master*).
+   - **System Badges:** Pembukaan lencana penghargaan otomatis (*Tetes Pertama*, *Terhidrasi*, *Awal Streak*, *Pejuang Mingguan*, *Master Bulanan*, dan *Melampaui Target*).
 
 5. **Pengaturan, Aksesibilitas & Alat Debug**
    - Dukungan Mode Gelap (Dark Mode) dan Mode Terang (Light Mode) otomatis / manual dengan kontras tinggi.
@@ -48,31 +48,24 @@ Secara menyeluruh, **Vasofy** bermakna *"Menjadikan aktivitas minum air dari gel
 
 ---
 
-## 🧮 Rumus Target Hidrasi & Disclaimer [VERIFIKASI]
+## 🧮 Rumus Target Hidrasi & Disclaimer
 
-Target minum harian dihitung menggunakan standar perhitungan estimasi cairan tubuh:
+Target minum harian dihitung menggunakan estimasi kebutuhan cairan tubuh:
 
-$$\text{Target (ml)} = \text{Clamp}_{1000}^{5000} \left( (\text{Berat (kg)} \times 35) + \text{Bonus Gender} + \text{Bonus Aktivitas} \right)$$
+$$\text{Target (ml)} = \text{Clamp}_{1000}^{5000} \left( (\text{Berat (kg)} \times 30) + \text{Bonus Gender} + \text{Bonus Aktivitas} \right)$$
 
 ### Tabel Parameter:
 
 | Parameter | Nilai |
 | :--- | :--- |
-| **Konstanta Dasar** | $35\text{ ml}$ per kg berat badan |
-| **Bonus Gender** | Pria: $+250\text{ ml}$ \| Wanita: $+0\text{ ml}$ |
+| **Konstanta Dasar** | $30\text{ ml}$ per kg berat badan |
+| **Bonus Gender** | Pria: $+300\text{ ml}$ \| Wanita: $+0\text{ ml}$ |
 | **Bonus Aktivitas** | Sedentary: $+0\text{ ml}$<br>Light: $+200\text{ ml}$<br>Moderate: $+400\text{ ml}$<br>Active: $+600\text{ ml}$<br>Very Active: $+800\text{ ml}$ |
 | **Batas Aman (Clamping)** | Minimum $1.000\text{ ml}$ (1 L), Maksimum $5.000\text{ ml}$ (5 L) |
 
 > [!IMPORTANT]
-> **DISCLAIMER HUKUM & KESEHATAN [VERIFIKASI]:**
-> Perhitungan target hidrasi dasar $35\text{ ml/kg}$ (dengan kisaran umum $30\text{--}40\text{ ml/kg}$) merupakan **rule of thumb estimasi umum** untuk individu dewasa sehat, bukan preskripsi medis individual.
-> 
-> Pengguna disarankan untuk memverifikasi acuan kecukupan air harian secara mandiri melalui referensi ilmiah berikut:
-> 1. **EFSA (European Food Safety Authority, 2010)** `[VERIFIKASI]` — Scientific Opinion on Dietary Reference Values for water.
-> 2. **NASEM / IOM (National Academies of Sciences, Engineering, and Medicine / Institute of Medicine, 2005)** `[VERIFIKASI]` — Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate.
-> 3. **Permenkes No. 28 Tahun 2019** `[VERIFIKASI]` — Angka Kecukupan Gizi (AKG) yang Dianjurkan untuk Masyarakat Indonesia.
-> 
-> Kebutuhan cairan yang sebenarnya bervariasi berdasarkan kondisi medis (seperti fungsi ginjal atau jantung), iklim/cuaca, status kehamilan/menyusui, serta instruksi dokter.
+> **DISCLAIMER KESEHATAN:**
+> Perhitungan target hidrasi dasar $30\text{ ml/kg}$ beserta bonus gender dan aktivitas merupakan **estimasi umum** bagi individu dewasa sehat, bukan preskripsi atau pengganti saran medis profesional. Kebutuhan cairan yang sebenarnya bervariasi berdasarkan kondisi medis, iklim/cuaca, aktivitas fisik, status kehamilan/menyusui, serta anjuran tenaga kesehatan.
 
 ---
 
@@ -134,6 +127,7 @@ Sejak perilisan **Expo SDK 53**, modul `expo-notifications` tidak lagi mendukung
 
 ### Keterbatasan yang Diketahui (v1.0.0)
 - **Tap Notifikasi & Perpindahan Tab:** Pada `App.tsx`, `navigationRef` yang digunakan di `addNotificationResponseListener` belum diteruskan ke `RootNavigator` / `NavigationContainer`. Mengetuk notifikasi akan membuka aplikasi (`launchMode="singleTask"`), tetapi tidak otomatis berpindah ke tab **Beranda** apabila sebelumnya pengguna berada di tab lain.
+- **Teks Rumus di Layar Tentang (v1.0.0):** Pada build v1.0.0, teks rumus pada bagian **Pengaturan → Tentang Aplikasi** masih tertulis `35 ml`, sementara perhitungan aktual di kode (`calculateWaterTarget.ts` / `config.ts`) menggunakan `30 ml/kg` (serta bonus gender Pria `+300 ml`).
 
 ---
 
@@ -141,7 +135,7 @@ Sejak perilisan **Expo SDK 53**, modul `expo-notifications` tidak lagi mendukung
 
 - **Core Framework:** Expo SDK 57 (React Native 0.86)
 - **Bahasa Pemrograman:** TypeScript ~6.0.3 (Strict Type Checking)
-- **Styling & UI:** NativeWind v4 (TailwindCSS 3.4), Reanimated v3, Lucide React Native Icons
+- **Styling & UI:** NativeWind v4 (TailwindCSS 3.4), Reanimated v4 (`4.5.1`), Lucide React Native Icons
 - **State Management & Persistensi:** Zustand 5.x + `@react-native-async-storage/async-storage`
 - **Date & Time Utilities:** Day.js + React Native Community DateTimePicker
 - **Pengujian:** Jest, `jest-expo` (10 Test Suites / 65 Unit Tests)

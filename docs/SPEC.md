@@ -62,7 +62,7 @@ $$\text{Daily Target} = \min(5000, \max(1000, \text{Math.round}(\text{Raw Target
 | `streakStarter` | Awal Streak | Longest streak $\ge 3$ days |
 | `weekWarrior` | Pejuang Mingguan | Longest streak $\ge 7$ days |
 | `monthMaster` | Master Bulanan | Longest streak $\ge 30$ days |
-| `overachiever` | Melebihi Ekspektasi | Best single day intake $\ge 150\%$ of target |
+| `overachiever` | Melampaui Target | Best single day intake $\ge 150\%$ of target |
 
 ---
 
@@ -71,7 +71,7 @@ $$\text{Daily Target} = \min(5000, \max(1000, \text{Math.round}(\text{Raw Target
 `buildReminderSlots(startHour: number, endHour: number, intervalHours: number): ReminderSlot[]`
 
 - Generates hourly slots from `startHour` to `endHour` stepping by `intervalHours`.
-- Default settings: `startHour: 7` (07:00), `endHour: 21` (21:00), `intervalHours: 2`.
+- Default settings: `startHour: 8` (08:00), `endHour: 20` (20:00), `intervalHours: 2`.
 
 ---
 

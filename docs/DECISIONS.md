@@ -2,7 +2,7 @@
 
 ## Environment & Core SDK Versions
 
-- **Expo SDK**: `~57.0.24`
+- **Expo SDK**: `~57.0.26`
 - **React Native**: `0.86.3`
 - **React**: `19.2.3`
 - **TypeScript**: `~6.0.3`
@@ -10,7 +10,7 @@
 - **Tailwind CSS**: `^3.4.19` (Pinned to 3.4 for NativeWind v4 compatibility)
 - **React Native Reanimated**: `4.5.1`
 - **React Native Worklets**: `0.10.1`
-- **Babel Preset Expo**: `57.0.12`
+- **Babel Preset Expo**: `~57.0.0`
 - **React Native SVG**: `15.15.4`
 - **Lucide Icons**: `^1.47.0` (`lucide-react-native`)
 - **React Navigation**: `@react-navigation/native` `^7.4.1`, `native-stack` `^7.19.2`, `bottom-tabs` `^7.19.2`

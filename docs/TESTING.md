@@ -122,15 +122,15 @@ npm test
 | Test Suite File | Deskripsi & Cakupan Pengujian | Jumlah Test | Status |
 | :--- | :--- | :---: | :---: |
 | `notificationService.test.ts` | Pengujian idempoten `cancelAll`, permission check, skip hari ini jika target tercapai, formula rolling window, error resilience, dan variasi pesan | 18 | PASS |
-| `hydrationStore.test.ts` | Pengujian Zustand store hydration, CRUD log, undo/redo, kalkulasi streak, dan persitensi profil | 12 | PASS |
-| `badgeRules.test.ts` | Pengujian aturan pembukaan badge (First Glass, 3-Day Streak, 7-Day Streak, 30-Day Streak, Master Hydrator, dll.) | 7 | PASS |
-| `slots.test.ts` | Pengujian pembuat slot pengingat harian (`buildReminderSlots`) dan jendela jadwal (`buildScheduleWindow`) | 6 | PASS |
+| `date.test.ts` | Pengujian helper format tanggal, jam, dan date key YYYY-MM-DD | 9 | PASS |
+| `hydrationStore.test.ts` | Pengujian Zustand store hydration, CRUD log, undo/redo, kalkulasi streak, dan persistensi profil | 7 | PASS |
+| `badgeRules.test.ts` | Pengujian aturan pembukaan badge (Tetes Pertama, Terhidrasi, Awal Streak, Pejuang Mingguan, Master Bulanan, Melampaui Target) | 6 | PASS |
+| `selectors.test.ts` | Pengujian selector progres harian dan agregasi log | 6 | PASS |
+| `calculateWaterTarget.test.ts` | Pengujian rumus kebutuhan air harian berbasis BB, gender, aktivitas, dan clamping 1000–5000 ml | 5 | PASS |
 | `streak.test.ts` | Pengujian fungsi kalkulasi streak harian berturut-turut dengan penanganan gap hari dan zona waktu | 5 | PASS |
 | `statsSelectors.test.ts` | Pengujian selector data grafik harian, mingguan, dan bulanan untuk layar Statistik | 4 | PASS |
-| `calculateWaterTarget.test.ts` | Pengujian rumus kebutuhan air harian berbasis BB, gender, aktivitas, dan clamping 1000–5000 ml | 3 | PASS |
-| `date.test.ts` | Pengujian helper format tanggal, jam, dan date key YYYY-MM-DD | 3 | PASS |
+| `slots.test.ts` | Pengujian pembuat slot pengingat harian (`buildReminderSlots`) dan jendela jadwal (`buildScheduleWindow`) | 3 | PASS |
 | `generateDummyData.test.ts` | Pengujian utilitas debug pembuatan log simulasi harian | 2 | PASS |
-| `selectors.test.ts` | Pengujian selector progres harian dan agregasi log | 2 | PASS |
 
 ---
 
@@ -140,11 +140,11 @@ Berikut adalah checklist manual untuk memverifikasi fungsionalitas aplikasi di H
 
 ### 1. Onboarding & Target Calculation
 - [x] Isi nama (opsional), berat badan `65 kg`, gender `Male`, aktivitas `Moderate`.
-- [x] Target hidrasi terhitung otomatis sebesar `2675 ml` (~11 gelas).
+- [x] Target hidrasi terhitung otomatis sebesar `2650 ml` (`≈ 13 gelas @ 200 ml`).
 - [x] Cek kontras teks pada box target hidrasi di Mode Terang dan Mode Gelap.
 
 ### 2. Beranda & Log Hidrasi
-- [x] Ketuk preset `+250ml` → Ring progres animasi bertambah, snackbar log muncul.
+- [x] Ketuk preset wadah (Gelas `+200 ml`, Botol Kecil `+330 ml`, Botol Sedang `+600 ml`, atau Tumbler `+1000 ml`) → Ring progres animasi bertambah, snackbar log muncul.
 - [x] Ketuk tombol Undo/Hapus pada item log → Progres berkurang secara akurat.
 - [x] Tambah hidrasi hingga 100% target → Toast ucapan selamat / lencana muncul.
 
@@ -152,9 +152,11 @@ Berikut adalah checklist manual untuk memverifikasi fungsionalitas aplikasi di H
 
 > [!IMPORTANT]
 > **PEMBERITAHUAN PENGUJIAN NOTIFIKASI REAL:**
-> Seluruh 9 skenario uji notifikasi lokal di bawah ini **WAJIB diuji menggunakan Development Build** (`eas build --profile development` atau `npx expo run:android`), karena di runtime **Expo Go** modul notifikasi sengaja di-skip (*graceful degradation*) untuk mencegah crash sistem Android.
+> Seluruh 9 skenario uji notifikasi lokal di bawah ini **WAJIB diuji menggunakan Development Build / Release APK** (`eas build --profile development` atau `npx expo run:android`), karena di runtime **Expo Go** modul notifikasi sengaja di-skip (*graceful degradation*) untuk mencegah crash sistem Android.
+>
+> Status skenario 1–8 di bawah masih `[ ]` karena baru teruji pada level **unit test / simulasi kode** (`notificationService.test.ts` dan `slots.test.ts`) dan masih **menunggu konfirmasi uji langsung di HP** pada build non-Expo Go.
 
-- [x] **Skenario 1: Izin Notifikasi (Diizinkan & Ditolak)**
+- [ ] **Skenario 1: Izin Notifikasi (Diizinkan & Ditolak)** *(uji level kode/simulasi; menunggu konfirmasi uji HP)*
   - **Langkah Uji:**
     1. *Uji Izin Ditolak:* Install/reset app, buka Pengaturan, aktifkan pengingat. Saat OS meminta izin, pilih "Tolak/Don't allow".
     2. *Uji Izin Diizinkan:* Matikan lalu hidupkan lagi sakelar, pilih "Izinkan/Allow".
@@ -162,31 +164,31 @@ Berikut adalah checklist manual untuk memverifikasi fungsionalitas aplikasi di H
     - Jika ditolak: Sakelar otomatis kembali mati, banner peringatan oranye muncul dengan tombol "Buka Pengaturan HP".
     - Jika diizinkan: Sakelar aktif, banner peringatan hilang, slot jam pengingat tampil, dan sistem menjadwalkan notifikasi lokal.
 
-- [x] **Skenario 2: Penjadwalan Tepat Waktu**
+- [ ] **Skenario 2: Penjadwalan Tepat Waktu** *(uji level kode/simulasi; menunggu konfirmasi uji HP)*
   - **Langkah Uji:** Atur Jam Mulai `08:00`, Jam Selesai `20:00`, Interval `1 Jam`. Ubah jam HP ke `07:59`.
   - **Ekspektasi Hasil:** Tepat pada pukul `08:00:00`, notifikasi lokal Vasofy berdering/muncul di notification tray dengan suara/vibrasi standar dan judul/isi kontekstual ("Waktunya minum air!").
 
-- [x] **Skenario 3: Pembatasan Jam Sunyi (Quiet Hours / Di Luar Rentang)**
+- [ ] **Skenario 3: Pembatasan Jam Sunyi (Quiet Hours / Di Luar Rentang)** *(uji level kode/simulasi; menunggu konfirmasi uji HP)*
   - **Langkah Uji:** Atur Jam Mulai `08:00`, Jam Selesai `20:00`. Ubah jam HP ke `21:00`, `22:00`, atau `03:00` dini hari.
   - **Ekspektasi Hasil:** Tidak ada notifikasi yang muncul di notification tray di luar rentang jam `08:00` - `20:00`.
 
-- [x] **Skenario 4: Pembatalan Otomatis Saat Target Harian Tercapai**
+- [ ] **Skenario 4: Pembatalan Otomatis Saat Target Harian Tercapai** *(uji level kode/simulasi; menunggu konfirmasi uji HP)*
   - **Langkah Uji:** Di jam aktif pengingat (misal 10:00), tambah log hidrasi di Beranda hingga target harian 100% tercapai. Tunggu jadwal berikutnya (12:00).
   - **Ekspektasi Hasil:** Fungsi `syncReminders` membatalkan sisa jadwal notifikasi untuk sisa hari ini (`d=0` dilewati). Notifikasi pukul 12:00 dan seterusnya untuk hari ini TIDAK berdering.
 
-- [x] **Skenario 5: Reset & Penjadwalan Ulang Otomatis Hari Berikutnya**
+- [ ] **Skenario 5: Reset & Penjadwalan Ulang Otomatis Hari Berikutnya** *(uji level kode/simulasi; menunggu konfirmasi uji HP)*
   - **Langkah Uji:** Setelah target hari ini tercapai (skenario 4), ubah tanggal HP ke besok pagi pukul `07:59` (hari baru di mana progres minum masih 0 ml).
   - **Ekspektasi Hasil:** Sistem *rolling window* (7 hari) mengaktifkan kembali notifikasi untuk hari baru. Notifikasi tepat muncul pukul `08:00` esok harinya.
 
-- [x] **Skenario 6: Sinkronisasi Ulang Sinkron Jadwal Notifikasi Real (Bukan Cuma Preview UI)**
+- [ ] **Skenario 6: Sinkronisasi Ulang Sinkron Jadwal Notifikasi Real (Bukan Cuma Preview UI)** *(uji level kode/simulasi; menunggu konfirmasi uji HP)*
   - **Langkah Uji:** Ubah interval pengingat dari `2 Jam` ke `1 Jam` atau ubah Jam Selesai dari `20:00` ke `22:00`. Periksa jadwal OS via `Notifications.getAllScheduledNotificationsAsync()`.
   - **Ekspektasi Hasil:** Seluruh jadwal lama di-cancel (`cancelAllScheduledNotificationsAsync`) dan jadwal baru dengan slot jam yang diperbarui langsung terdaftar di OS system notification manager.
 
-- [x] **Skenario 7: Penanganan Melewati Tengah Malam (Midnight Rollover)**
+- [ ] **Skenario 7: Penanganan Melewati Tengah Malam (Midnight Rollover)** *(uji level kode/simulasi; menunggu konfirmasi uji HP)*
   - **Langkah Uji:** Biarkan aplikasi atau ubah jam HP dari `23:59` ke `00:01`.
   - **Ekspektasi Hasil:** Log hidrasi hari sebelumnya terarsipkan dengan aman, target hari baru di-reset ke 0 ml, dan jadwal pengingat untuk hari baru beroperasi normal tanpa error/duplicate notification.
 
-- [x] **Skenario 8: App Ditutup Penuh (Killed/Terminated State)**
+- [ ] **Skenario 8: App Ditutup Penuh (Killed/Terminated State)** *(menunggu konfirmasi uji HP pada build non-Expo Go)*
   - **Langkah Uji:** Aktifkan pengingat, atur jadwal terdekat (misal 2 menit lagi). Tutup aplikasi sepenuhnya dari Recent Apps (Force Stop / Swiped away).
   - **Ekspektasi Hasil:** Notifikasi tetap muncul tepat waktu di notification tray Android/iOS karena diproses oleh OS AlarmManager / NotificationCenter native.
 
@@ -210,7 +212,7 @@ Berikut adalah checklist manual untuk memverifikasi fungsionalitas aplikasi di H
 
 ### 6. Layar Debug & Reset State
 - [x] Buka Layar Debug Data (tombol ikon Bug di Pengaturan).
-- [x] Ketuk "Isi Data Dummy (7 Hari)" → Log simulasi terisi, streak dan grafik langsung terbarui.
+- [x] Ketuk "Isi Data Dummy 30 Hari" → Log simulasi terisi, streak dan grafik langsung terbarui.
 - [x] Ketuk "Reset Semua Data" → Dialog konfirmasi muncul, setelah dikonfirmasi aplikasi kembali ke status bersih.
 
 ### 7. Mode Gelap, Aksesibilitas & Safe Area
